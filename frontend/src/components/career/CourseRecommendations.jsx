@@ -1,7 +1,7 @@
 import React from 'react';
 import { BookOpen, ExternalLink, Award, Sparkles, AlertCircle, CheckCircle2, Target } from 'lucide-react';
 
-export default function CourseRecommendations({ courseRecommendations }) {
+export default function CourseRecommendations({ courseRecommendations, onToggleCompleted, savingCourseKey }) {
   const recommendations = Array.isArray(courseRecommendations) ? courseRecommendations : [];
 
   if (recommendations.length === 0) {
@@ -12,6 +12,37 @@ export default function CourseRecommendations({ courseRecommendations }) {
       </div>
     );
   }
+
+  const toggleButton = (rec, tone = 'indigo') => {
+    if (!onToggleCompleted || !rec.courseKey) return null;
+    const saving = savingCourseKey === rec.courseKey;
+    if (rec.completed) {
+      return (
+        <button
+          type="button"
+          onClick={() => onToggleCompleted(rec.courseKey, false)}
+          disabled={saving}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-200 disabled:opacity-60 transition-colors"
+        >
+          <CheckCircle2 size={13} /> {saving ? 'Saving...' : 'Completed ✓'}
+        </button>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => onToggleCompleted(rec.courseKey, true)}
+        disabled={saving}
+        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold disabled:opacity-60 transition-colors ${
+          tone === 'amber'
+            ? 'border-amber-300 bg-white text-amber-800 hover:bg-amber-100'
+            : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-700'
+        }`}
+      >
+        <CheckCircle2 size={13} /> {saving ? 'Saving...' : 'Mark Completed'}
+      </button>
+    );
+  };
 
   return (
     <div className="card p-6 space-y-6">
@@ -32,16 +63,20 @@ export default function CourseRecommendations({ courseRecommendations }) {
       <div className="grid gap-4 md:grid-cols-2">
         {recommendations.map((rec, idx) => {
           const courseName = rec.course_name || rec.title || null;
-          const targetSkill = rec.target_skill || rec.skill || 'Key Competency';
+          const targetSkill = rec.targetSkill || rec.target_skill || rec.skill || 'Key Competency';
           const isLearningTarget = !courseName
             || ['fallback', 'learning_target', 'learning-target'].includes(
-              String(rec.recommendation_type || rec.recommendationType || '').toLowerCase(),
+              String(rec.recommendationType || rec.recommendation_type || '').toLowerCase(),
             );
 
           const provider = rec.provider || null;
           const difficulty = rec.difficulty || null;
           const duration = rec.duration || null;
           const rating = rec.rating ? Number(rec.rating).toFixed(1) : null;
+          const domain = rec.domain || rec.domainName || null;
+          const semanticSim = typeof rec.semanticSimilarity === 'number'
+            ? rec.semanticSimilarity
+            : (typeof rec.semantic_similarity === 'number' ? rec.semantic_similarity : null);
           const rawScore = rec.recommendation_score ?? rec.score ?? null;
           const score = rawScore !== null ? Math.round(Number(rawScore) * (Number(rawScore) <= 1 ? 100 : 1)) : null;
           const reason = rec.reason || null;
@@ -51,14 +86,23 @@ export default function CourseRecommendations({ courseRecommendations }) {
             ? `https://www.google.com/search?q=${encodeURIComponent(`${courseName} ${provider || ''} online course`.trim())}`
             : null;
           const url = directUrl || fallbackUrl;
-          const isFallback = !directUrl && !!fallbackUrl;
+          // The normalizer marks URLs it had to invent, so a search link is never
+          // presented as if it were the course's own page.
+          const isFallback = typeof rec.isFallbackUrl === 'boolean'
+            ? rec.isFallbackUrl
+            : (!rec.course_url && !rec.courseUrl && /^https?:\/\/(www\.)?google\./i.test(String(url || '')));
 
           if (isLearningTarget) {
             const targetSearch = `https://www.google.com/search?q=${encodeURIComponent(`${targetSkill} online course tutorial`.trim())}`;
+            // Learning targets get the exact documentation/course page when one was
+            // resolved; otherwise the link is labelled as a search.
+            const targetUrl = (!isFallback && url) ? url : targetSearch;
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-dashed border-amber-300 bg-amber-50/50 p-5 flex flex-col justify-between"
+                className={`rounded-2xl border p-5 flex flex-col justify-between ${
+                  rec.completed ? 'border-emerald-300 bg-emerald-50/40' : 'border-dashed border-amber-300 bg-amber-50/50'
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -74,15 +118,17 @@ export default function CourseRecommendations({ courseRecommendations }) {
                     {reason || `Focus on mastering ${targetSkill} to bridge high-priority career requirements.`}
                   </p>
                 </div>
-                <div className="pt-3">
+                <div className="pt-3 flex items-center justify-between gap-2 flex-wrap">
                   <a
-                    href={url || targetSearch}
+                    href={targetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 hover:text-amber-800 hover:underline"
                   >
-                    Search Learning Resources <ExternalLink size={12} />
+                    {(!isFallback && url) ? 'View Learning Resources' : 'Search Learning Resources'}{' '}
+                    <ExternalLink size={12} />
                   </a>
+                  {toggleButton(rec, 'amber')}
                 </div>
               </div>
             );
@@ -91,7 +137,9 @@ export default function CourseRecommendations({ courseRecommendations }) {
           return (
             <div
               key={idx}
-              className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm hover:border-indigo-200 transition duration-200 flex flex-col justify-between space-y-4"
+              className={`rounded-2xl border p-5 shadow-sm hover:border-indigo-200 transition duration-200 flex flex-col justify-between space-y-4 ${
+                rec.completed ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-100 bg-white'
+              }`}
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -128,6 +176,16 @@ export default function CourseRecommendations({ courseRecommendations }) {
                   {rating && (
                     <span className="rounded-md bg-amber-50 px-2 py-0.5 font-bold text-amber-700 border border-amber-200/60">
                       ★ {rating}
+                    </span>
+                  )}
+                  {domain && (
+                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700 border border-indigo-100">
+                      {String(domain).replaceAll('_', ' ')}
+                    </span>
+                  )}
+                  {semanticSim != null && (
+                    <span className="rounded-md bg-purple-50 px-2 py-0.5 font-bold text-purple-700 border border-purple-100" title="Semantic similarity between your learning need and this course">
+                      Sem. fit {Math.round(semanticSim * (semanticSim <= 1 ? 100 : 1))}%
                     </span>
                   )}
                 </div>
@@ -188,7 +246,7 @@ export default function CourseRecommendations({ courseRecommendations }) {
               )}
 
               {url && (
-                <div className="pt-2">
+                <div className="pt-2 flex items-center justify-between gap-2 flex-wrap">
                   <a
                     href={url}
                     target="_blank"
@@ -197,6 +255,7 @@ export default function CourseRecommendations({ courseRecommendations }) {
                   >
                     {isFallback ? 'Search Course Online' : 'View Course Content'} <ExternalLink size={12} />
                   </a>
+                  {toggleButton(rec)}
                 </div>
               )}
             </div>

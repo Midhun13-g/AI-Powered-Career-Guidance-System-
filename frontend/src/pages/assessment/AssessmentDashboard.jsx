@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FiClipboard,
@@ -14,10 +15,14 @@ import {
   FiActivity,
   FiCalendar,
   FiTarget,
+  FiUsers,
+  FiBookOpen,
 } from 'react-icons/fi';
 import AppLayout from '../../components/layout/AppLayout';
 import ProgressRing from '../../components/ui/ProgressRing';
 import { useAuth } from '../../context/AuthContext';
+import api from '../../services/api';
+import assessmentService from '../../services/assessmentService';
 import {
   RadarChart,
   Radar,
@@ -79,6 +84,42 @@ export default function AssessmentDashboard() {
   const navigate = useNavigate();
   const firstName = user?.firstName || 'Student';
 
+  // Real backend data: gap-driven recommendations + common catalog.
+  const [recommended, setRecommended] = useState([]);
+  const [common, setCommon] = useState([]);
+
+  useEffect(() => {
+    assessmentService.getRecommended()
+      .then((data) => setRecommended(Array.isArray(data) ? data.slice(0, 4) : []))
+      .catch(() => setRecommended([]));
+    assessmentService.getCommon()
+      .then((data) => setCommon(Array.isArray(data) ? data.slice(0, 4) : []))
+      .catch(() => setCommon([]));
+  }, []);
+
+  const priorityBadge = (val) => {
+    switch ((val || '').toUpperCase()) {
+      case 'HIGH':
+        return 'bg-rose-50 text-rose-700 border-rose-200/80';
+      case 'MEDIUM':
+        return 'bg-amber-50 text-amber-700 border-amber-200/80';
+      case 'LOW':
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
+      default:
+        return 'bg-neutral-100 text-neutral-600 border-neutral-200';
+    }
+  };
+
+  const openById = (id) => {
+    if (!id) return;
+    api
+      .get(`/api/assessment/published/${id}`)
+      .then(({ data }) =>
+        navigate('/assessments/details', { state: { assessment: { ...data, duration: `${data.durationMinutes} minutes` } } })
+      )
+      .catch(() => navigate('/assessments/categories'));
+  };
+
   return (
     <AppLayout>
       <div className="space-y-8 max-w-[1400px] mx-auto pb-12 antialiased selection:bg-[#0038FF] selection:text-white">
@@ -110,6 +151,78 @@ export default function AssessmentDashboard() {
             <span>Launch New Assessment</span>
           </button>
         </div>
+
+        {/* ── Section: Recommended for You (from resume analysis skill gaps) ── */}
+        {recommended.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            className="space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-neutral-200/80 pb-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0038FF] font-mono">
+                  <FiZap size={11} /> AI Matched — From Your Resume Analysis
+                </span>
+                <h2 className="text-base font-bold text-neutral-950 mt-0.5">Recommended for You</h2>
+              </div>
+              <button
+                onClick={() => navigate('/assessments/categories')}
+                className="inline-flex items-center gap-1 text-xs font-semibold font-mono text-[#0038FF] hover:underline"
+              >
+                <span>Browse All</span>
+                <FiArrowRight size={12} />
+              </button>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {recommended.map((r) => (
+                <div
+                  key={r.id}
+                  className="rounded-2xl border border-[#0038FF]/20 bg-white p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-[#0038FF]/50 hover:shadow-md hover:shadow-blue-500/5 transition-all group"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-neutral-600">
+                        {r.category}
+                      </span>
+                      <span className={`rounded border px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider ${priorityBadge(r.priority)}`}>
+                        {r.matchedSkill} · {r.priority || 'GAP'}
+                      </span>
+                    </div>
+                    <h3 className="text-xs font-bold text-neutral-950 leading-snug group-hover:text-[#0038FF] transition-colors">
+                      {r.title}
+                    </h3>
+                    <p className="text-[11px] text-neutral-500 leading-relaxed line-clamp-2">{r.reason}</p>
+                  </div>
+                  <div className="space-y-2.5 pt-3 border-t border-neutral-100">
+                    <div className="flex items-center gap-4 text-[11px] font-mono text-neutral-500">
+                      <span className="flex items-center gap-1.5">
+                        <FiClock size={12} className="text-neutral-400" /> {r.durationMinutes} min
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <FiLayers size={12} className="text-neutral-400" /> {r.totalQuestions} Qs
+                      </span>
+                      {r.alreadyTaken && (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 font-bold uppercase">
+                          <FiCheckCircle size={11} /> Taken
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => openById(r.id)}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0038FF] hover:bg-blue-700 active:scale-[0.99] text-white py-2.5 px-4 font-mono text-xs font-semibold tracking-wide transition-all shadow-md shadow-blue-500/20"
+                    >
+                      <FiPlay size={12} />
+                      <span>Start Now</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
 
         {/* ── 5-Card Metric KPI Row ── */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -419,6 +532,73 @@ export default function AssessmentDashboard() {
             ))}
           </div>
         </motion.section>
+
+        {/* ── Section: Common Assessments (for every student) ── */}
+        {common.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+            className="space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-neutral-200/80 pb-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
+                  <FiUsers size={11} /> For Every Student
+                </span>
+                <h2 className="text-base font-bold text-neutral-950 mt-0.5">Common Assessments</h2>
+              </div>
+              <button
+                onClick={() => navigate('/assessments/categories')}
+                className="inline-flex items-center gap-1 text-xs font-semibold font-mono text-[#0038FF] hover:underline"
+              >
+                <span>Browse All</span>
+                <FiArrowRight size={12} />
+              </button>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {common.map((c) => (
+                <div
+                  key={c.id}
+                  className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-neutral-300 transition-all group"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="rounded border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-neutral-600">
+                        {c.category}
+                      </span>
+                      <span className={`rounded border px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider ${difficultyBadge(c.difficulty)}`}>
+                        {c.difficulty}
+                      </span>
+                    </div>
+                    <h3 className="text-xs font-bold text-neutral-950 leading-snug group-hover:text-[#0038FF] transition-colors">
+                      {c.title}
+                    </h3>
+                    <p className="text-[11px] text-neutral-500 leading-relaxed line-clamp-2">{c.description}</p>
+                  </div>
+                  <div className="space-y-2.5 pt-3 border-t border-neutral-100">
+                    <div className="flex items-center gap-4 text-[11px] font-mono text-neutral-500">
+                      <span className="flex items-center gap-1.5">
+                        <FiClock size={12} className="text-neutral-400" /> {c.durationMinutes} min
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <FiBookOpen size={12} className="text-neutral-400" /> {c.totalQuestions} Qs
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => openById(c.id)}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-200 bg-white hover:bg-[#0038FF] hover:border-[#0038FF] text-neutral-800 hover:text-white py-2.5 px-4 font-mono text-xs font-semibold tracking-wide transition-all shadow-2xs"
+                    >
+                      <FiPlay size={12} />
+                      <span>Take Assessment</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
 
       </div>
     </AppLayout>

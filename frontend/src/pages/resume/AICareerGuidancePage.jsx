@@ -26,6 +26,7 @@ import ResumeOverview from '../../components/career/ResumeOverview';
 import SkillsAnalysis from '../../components/career/SkillsAnalysis';
 import JobMatches from '../../components/career/JobMatches';
 import CareerAnalysis from '../../components/career/CareerAnalysis';
+import RecommendedRoles from '../../components/career/RecommendedRoles';
 import SkillGapAnalysis from '../../components/career/SkillGapAnalysis';
 import LearningPriorities from '../../components/career/LearningPriorities';
 import CourseRecommendations from '../../components/career/CourseRecommendations';
@@ -39,7 +40,7 @@ import AICounselorPanel from '../../components/career/AICounselorPanel';
 import RawModelOutput from '../../components/career/RawModelOutput';
 import AIAnalysisLoading from '../../components/career/AIAnalysisLoading';
 import ErrorState from '../../components/career/ErrorState';
-import { analyzeResumeAI, getAiAnalysis, getAiAnalysisHistory, selectAiCareerRole, updateAiRoadmapStatus } from
+import { analyzeResumeAI, getAiAnalysis, getAiAnalysisHistory, selectAiCareerRole, updateAiRoadmapStatus, updateAiCourseStatus } from
 '../../services/resumeService';
 import { normalizeAnalysisResponse } from '../../utils/normalizeAnalysis';
 
@@ -68,6 +69,7 @@ export default function AICareerGuidancePage() {
   const [copied, setCopied] = useState(false);
   const [savingRole, setSavingRole] = useState(false);
   const [savingTaskKey, setSavingTaskKey] = useState(null);
+  const [savingCourseKey, setSavingCourseKey] = useState(null);
 
   const normalized = normalizeAnalysisResponse(rawAnalysisData);
 
@@ -222,6 +224,7 @@ export default function AICareerGuidancePage() {
   }
 
   const { resume, jobMatches, career, skillGap, courses, explanations, roadmap, executionTime } = normalized;
+  const recommendedRoles = career.recommendedRoles || [];
   const insights = {
     actionPlan: normalized.actionPlan,
     skillCoverage: normalized.skillCoverage,
@@ -260,6 +263,31 @@ export default function AICareerGuidancePage() {
       setError(err.response?.data?.message || 'Unable to save roadmap progress.');
     } finally {
       setSavingTaskKey(null);
+    }
+  };
+  // Course completion: optimistically flip the flag locally, then re-sync from
+  // the saved analysis. Falls back to local-only state for unsaved analyses.
+  const handleCourseToggle = async (courseKey, completed) => {
+    setRawAnalysisData((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev };
+      const current = { ...(next.completed_courses || {}) };
+      if (completed) current[courseKey] = true;
+      else delete current[courseKey];
+      next.completed_courses = current;
+      return next;
+    });
+    setSavingCourseKey(courseKey);
+    if (!analysisId) {
+      setSavingCourseKey(null);
+      return; // local-only until the analysis is saved
+    }
+    try {
+      applyUpdatedAnalysis(await updateAiCourseStatus(analysisId, courseKey, completed));
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to save course completion.');
+    } finally {
+      setSavingCourseKey(null);
     }
   };
 
@@ -398,19 +426,29 @@ export default function AICareerGuidancePage() {
             <div className="space-y-6">
               <CareerReadiness selectedRole={career.selectedRole} skillGaps={skillGap.gaps} />
               <JobMatches jobMatches={jobMatches} selectedRoleId={career.selectedRole?.id} onSelectRole={handleRoleSelection} selectingRole={savingRole} />
+              {recommendedRoles.length > 0 && <RecommendedRoles roles={recommendedRoles} />}
             </div>
           )}
 
           {activeTab === 'skills' && (
             <div className="space-y-6">
-              <SkillGapAnalysis skillGaps={skillGap.gaps} coverage={skillGap.coverage} summary={skillGap.summary} />
+              <SkillGapAnalysis
+                skillGaps={skillGap.gaps}
+                coverage={skillGap.coverage}
+                summary={skillGap.summary}
+                completedSkills={(courses || []).filter((c) => c.completed && c.targetSkill).map((c) => c.targetSkill)}
+              />
               <LearningPriorities learningPriorities={skillGap.priorities} />
             </div>
           )}
 
           {activeTab === 'courses' && (
             <div className="space-y-6">
-              <CourseRecommendations courseRecommendations={courses} />
+              <CourseRecommendations
+                courseRecommendations={courses}
+                onToggleCompleted={handleCourseToggle}
+                savingCourseKey={savingCourseKey}
+              />
               <RecommendationExplanation explanations={explanations} />
             </div>
           )}

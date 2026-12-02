@@ -24,12 +24,20 @@ import {
   FiArrowRight,
   FiShield,
   FiTarget,
-  FiTrendingUp,
-  FiClock,
+  FiPlus,
+  FiX,
+  FiTrash2,
+  FiAlertCircle,
+  FiLoader,
+  FiEye,
+  FiChevronDown,
   FiActivity,
+  FiClock,
+  FiLayers,
 } from 'react-icons/fi';
 import { useForm } from 'react-hook-form';
 import { mentorService } from '../../services/mentorService';
+import { useToast } from '../../context/ToastContext';
 
 // Standardized Editorial Header
 const Heading = ({ eyebrow, title, children }) => (
@@ -603,97 +611,897 @@ export function StudentsPage({ profiles = false }) {
   );
 }
 
-// ── ASSESSMENT EVALUATION VIEW ──────────────────────────────────────
+// ── MENTOR ASSESSMENT AUTHORING ──────────────────────────────────────
+const CATEGORIES = ['Technical', 'Aptitude', 'Soft Skills', 'Personality'];
+const DIFFICULTIES = ['Foundational', 'Intermediate', 'Advanced', 'Expert'];
+
+const FIELD =
+  'w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 outline-none focus:ring-2 focus:ring-[#0038FF] transition-all shadow-2xs';
+
+const AssessmentForm = ({ onCreated, onCancel }) => {
+  const toast = useToast();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [questions, setQuestions] = useState([]);
+  const [showQuestion, setShowQuestion] = useState(false);
+  const [draft, setDraft] = useState({
+    questionText: '',
+    options: ['', '', '', ''],
+    correctOptionIndex: 0,
+    explanation: '',
+  });
+  const [form, setForm] = useState({
+    name: '',
+    description: '',
+    category: 'Technical',
+    difficulty: 'Intermediate',
+    duration: 30,
+    questionCount: 10,
+    passingMarks: 60,
+    maxAttempts: 3,
+    negativeMarking: false,
+    negativeValue: 0.25,
+    shuffleQuestions: true,
+    status: 'DRAFT',
+    instructions: '',
+  });
+
+  const set = (key, val) => setForm((f) => ({ ...f, [key]: val }));
+
+  const addQuestion = () => {
+    const questionText = draft.questionText.trim();
+    const options = draft.options.map((o) => o.trim());
+    if (!questionText || options.some((o) => !o)) {
+      setSaveError('Provide the question prompt and all four answer options before adding.');
+      return;
+    }
+    setQuestions((current) => [...current, { ...draft, questionText, options }]);
+    setDraft({ questionText: '', options: ['', '', '', ''], correctOptionIndex: 0, explanation: '' });
+    setShowQuestion(false);
+    setSaveError('');
+  };
+
+  const save = async (publish) => {
+    if (!form.name.trim() || !form.description.trim()) {
+      setSaveError('Title and description are required.');
+      return;
+    }
+    if (publish && questions.length === 0) {
+      setSaveError('Add at least one question before publishing this assessment.');
+      return;
+    }
+    setSaveError('');
+    setSaving(true);
+    try {
+      await mentorService.createAssessment({
+        ...form,
+        status: publish ? 'PUBLISHED' : 'DRAFT',
+        questions,
+      });
+      toast(publish ? 'Assessment published for your students.' : 'Draft assessment saved.', 'success');
+      onCreated();
+    } catch (err) {
+      setSaveError(
+        err.response?.data?.message || err.response?.data?.detail || 'Unable to save assessment.'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-7 shadow-xs space-y-6"
+    >
+      <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
+            Authoring Console
+          </span>
+          <h2 className="text-base font-bold text-neutral-950 mt-0.5">Create New Assessment</h2>
+        </div>
+        <button
+          onClick={onCancel}
+          className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
+          aria-label="Close form"
+        >
+          <FiX size={16} />
+        </button>
+      </div>
+
+      {saveError && (
+        <div className="flex items-center gap-2.5 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700 font-mono">
+          <FiAlertCircle size={14} className="text-rose-600 shrink-0" />
+          <span>{saveError}</span>
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="space-y-1.5 block">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 font-mono">
+            Assessment Title <span className="text-rose-500">*</span>
+          </span>
+          <input
+            value={form.name}
+            onChange={(e) => set('name', e.target.value)}
+            placeholder="e.g. Java Fundamentals Sprint"
+            className={FIELD}
+          />
+        </label>
+        <label className="space-y-1.5 block">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 font-mono">
+            Domain Track
+          </span>
+          <select value={form.category} onChange={(e) => set('category', e.target.value)} className={FIELD}>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <label className="space-y-1.5 block">
+        <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 font-mono">
+          Description <span className="text-rose-500">*</span>
+        </span>
+        <textarea
+          value={form.description}
+          onChange={(e) => set('description', e.target.value)}
+          rows={2}
+          placeholder="What should candidates expect from this evaluation?"
+          className={`${FIELD} resize-none leading-relaxed`}
+        />
+      </label>
+
+      <div className="grid gap-4 sm:grid-cols-4">
+        <label className="space-y-1.5 block">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 font-mono">
+            Difficulty
+          </span>
+          <select value={form.difficulty} onChange={(e) => set('difficulty', e.target.value)} className={FIELD}>
+            {DIFFICULTIES.map((d) => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1.5 block">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 font-mono">
+            Duration (min)
+          </span>
+          <input type="number" min={5} max={180} value={form.duration}
+            onChange={(e) => set('duration', Number(e.target.value))} className={FIELD} />
+        </label>
+        <label className="space-y-1.5 block">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 font-mono">
+            Passing Score (%)
+          </span>
+          <input type="number" min={1} max={100} value={form.passingMarks}
+            onChange={(e) => set('passingMarks', Number(e.target.value))} className={FIELD} />
+        </label>
+        <label className="space-y-1.5 block">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 font-mono">
+            Max Attempts
+          </span>
+          <input type="number" min={1} max={10} value={form.maxAttempts}
+            onChange={(e) => set('maxAttempts', Number(e.target.value))} className={FIELD} />
+        </label>
+      </div>
+
+      {/* Question Item Bank */}
+      <div className="space-y-3 rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <FiLayers size={14} className="text-[#0038FF]" />
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-800 font-mono">
+              Question Item Bank
+            </span>
+            <span
+              className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                questions.length
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+                  : 'bg-amber-50 text-amber-700 border-amber-200/80'
+              }`}
+            >
+              {questions.length} Items
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowQuestion((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800 font-mono transition-colors"
+          >
+            <FiPlus size={12} />
+            <span>Add Item</span>
+          </button>
+        </div>
+
+        {showQuestion && (
+          <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4">
+            <textarea
+              value={draft.questionText}
+              onChange={(e) => setDraft((c) => ({ ...c, questionText: e.target.value }))}
+              rows={2}
+              placeholder="Enter the question prompt..."
+              className={`${FIELD} resize-none`}
+            />
+            <div className="grid gap-2 sm:grid-cols-2">
+              {draft.options.map((option, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="correct-option"
+                    checked={draft.correctOptionIndex === index}
+                    onChange={() => setDraft((c) => ({ ...c, correctOptionIndex: index }))}
+                    className="accent-[#0038FF] cursor-pointer"
+                    title="Mark as correct answer"
+                  />
+                  <input
+                    value={option}
+                    onChange={(e) =>
+                      setDraft((c) => ({
+                        ...c,
+                        options: c.options.map((val, i) => (i === index ? e.target.value : val)),
+                      }))
+                    }
+                    placeholder={`Option ${index + 1}`}
+                    className={FIELD}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowQuestion(false)}
+                className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-600 hover:bg-neutral-50 font-mono"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={addQuestion}
+                className="rounded-lg bg-[#0038FF] hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-semibold font-mono shadow-xs"
+              >
+                Add to Bank
+              </button>
+            </div>
+          </div>
+        )}
+
+        {questions.length > 0 ? (
+          <div className="space-y-2">
+            {questions.map((q, idx) => (
+              <div
+                key={`${q.questionText}-${idx}`}
+                className="flex items-center justify-between gap-3 rounded-lg border border-neutral-100 bg-white p-3 text-xs font-mono"
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <span className="font-bold text-[#0038FF] shrink-0">{idx + 1}.</span>
+                  <p className="truncate text-neutral-800 font-medium">{q.questionText}</p>
+                </div>
+                <button
+                  onClick={() => setQuestions((curr) => curr.filter((_, i) => i !== idx))}
+                  className="text-neutral-400 hover:text-rose-600 p-1 transition-colors shrink-0"
+                  aria-label="Remove question"
+                >
+                  <FiX size={13} />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-[11px] text-neutral-400 font-mono">
+            No items yet. Add MCQ questions manually — publishing requires at least one.
+          </p>
+        )}
+      </div>
+
+      <label className="space-y-1.5 block">
+        <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 font-mono">
+          Pre-Assessment Instructions
+        </span>
+        <textarea
+          value={form.instructions}
+          onChange={(e) => set('instructions', e.target.value)}
+          rows={2}
+          placeholder="Guidelines shown to candidates before the timer starts..."
+          className={`${FIELD} resize-none`}
+        />
+      </label>
+
+      <div className="flex items-center justify-end gap-2.5 border-t border-neutral-100 pt-4">
+        <button
+          onClick={() => save(false)}
+          disabled={saving}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 transition-all shadow-2xs font-mono disabled:opacity-60"
+        >
+          <FiFileText size={13} />
+          <span>Save Draft</span>
+        </button>
+        <button
+          onClick={() => save(true)}
+          disabled={saving}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0038FF] hover:bg-blue-700 active:scale-[0.99] text-white text-xs font-semibold px-4 py-2 transition-all shadow-md shadow-blue-500/20 disabled:opacity-60 font-mono"
+        >
+          {saving ? <FiLoader size={13} className="animate-spin" /> : <FiSend size={13} />}
+          <span>Publish Assessment</span>
+        </button>
+      </div>
+    </motion.section>
+  );
+};
+
+// ── MENTOR ASSESSMENTS PAGE (list + create + monitor) ────────────────
 export function AssessmentPage() {
-  const scores = [
-    { name: 'Technical Execution', score: 78 },
-    { name: 'Quantitative Aptitude', score: 85 },
-    { name: 'Domain Interest', score: 92 },
-    { name: 'Workstyle Archetype', score: 88 },
-  ];
+  const toast = useToast();
+  const [assessments, setAssessments] = useState([]);
+  const [monitor, setMonitor] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [expandedStudent, setExpandedStudent] = useState(null);
+  const [studentAttempts, setStudentAttempts] = useState({});
+  const [deleting, setDeleting] = useState(null);
+
+  const load = () => {
+    Promise.all([mentorService.getMyAssessments(), mentorService.getMonitoringOverview()])
+      .then(([list, mon]) => {
+        setAssessments(list || []);
+        setMonitor(mon || []);
+      })
+      .catch((err) => console.error('Failed to load mentor assessments:', err))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(load, []);
+
+  const handleDelete = async (id) => {
+    try {
+      await mentorService.deleteAssessment(id);
+      toast('Assessment deleted.', 'success');
+      setAssessments((list) => list.filter((a) => a.id !== id));
+    } catch (err) {
+      toast(err.response?.data?.message || 'Failed to delete assessment.', 'error');
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  const toggleStudent = async (student) => {
+    if (expandedStudent === student.studentId) {
+      setExpandedStudent(null);
+      return;
+    }
+    setExpandedStudent(student.studentId);
+    if (!studentAttempts[student.studentId]) {
+      try {
+        const attempts = await mentorService.getStudentAttempts(student.studentId);
+        setStudentAttempts((prev) => ({ ...prev, [student.studentId]: attempts || [] }));
+      } catch (err) {
+        console.error('Failed to load attempts:', err);
+        setStudentAttempts((prev) => ({ ...prev, [student.studentId]: [] }));
+      }
+    }
+  };
+
+  const totals = useMemo(
+    () => ({
+      authored: assessments.length,
+      published: assessments.filter((a) => a.status === 'PUBLISHED').length,
+      attempts: monitor.reduce((sum, s) => sum + Number(s.totalAttempts || 0), 0),
+      students: monitor.length,
+    }),
+    [assessments, monitor]
+  );
+
+  const statusBadge = (status) =>
+    ({
+      PUBLISHED: 'bg-emerald-50 border-emerald-200/80 text-emerald-700',
+      DRAFT: 'bg-amber-50 border-amber-200/80 text-amber-700',
+      DISABLED: 'bg-neutral-100 border-neutral-200 text-neutral-500',
+      ARCHIVED: 'bg-neutral-100 border-neutral-200 text-neutral-500',
+    })[status] || 'bg-neutral-100 border-neutral-200 text-neutral-500';
+
+  if (loading) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="h-20 w-1/3 rounded-xl bg-neutral-200" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-32 rounded-2xl bg-neutral-200" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 max-w-[1400px] mx-auto antialiased selection:bg-[#0038FF] selection:text-white">
       <Heading
-        eyebrow="Diagnostic Review"
-        title="Candidate Competency Evaluation"
+        eyebrow="Diagnostic Authoring"
+        title="Assessments & Student Monitoring"
       >
-        Review standardized diagnostic scores, qualitative insights, and provide proctored mentor feedback.
+        Author standardized evaluations for your cohort and track how your assigned students perform on them.
       </Heading>
 
-      <div className="grid gap-6 xl:grid-cols-5">
-        
-        {/* Left: Detailed Student Evaluation Breakdown */}
-        <section className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-7 shadow-xs xl:col-span-3 space-y-6">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-neutral-950 font-mono text-xs font-bold text-white flex items-center justify-center">
-                AM
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-neutral-950">
-                  Aarav Mehta
-                </h2>
-                <p className="text-xs text-neutral-400 font-mono">
-                  Assessment Completed · Jul 28, 2026
-                </p>
-              </div>
-            </div>
-            <span className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-mono font-bold uppercase text-[#0038FF]">
-              Proctored
-            </span>
-          </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="My Assessments" value={totals.authored} icon={FiLayers} note={`${totals.published} published`} />
+        <Stat label="Published Live" value={totals.published} icon={FiCheckCircle} note="Visible in testing hub" />
+        <Stat label="Total Attempts" value={totals.attempts} icon={FiActivity} note="Across your cohort" />
+        <Stat label="Assigned Students" value={totals.students} icon={FiUsers} note="Monitoring active" />
+      </div>
 
-          {/* 4 Score Metric Blocks */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            {scores.map((x) => (
-              <div
-                key={x.name}
-                className="rounded-xl border border-neutral-200/80 bg-[#F8FAFC] p-4 space-y-2"
+      {creating && (
+        <AssessmentForm
+          onCreated={() => {
+            setCreating(false);
+            load();
+          }}
+          onCancel={() => setCreating(false)}
+        />
+      )}
+
+      {/* My Assessments */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between border-b border-neutral-200/80 pb-3">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
+              Evaluation Catalog
+            </span>
+            <h2 className="text-lg font-extrabold text-neutral-950 mt-0.5">My Assessments</h2>
+          </div>
+          {!creating && (
+            <button
+              onClick={() => setCreating(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0038FF] hover:bg-blue-700 active:scale-[0.99] text-white text-xs font-semibold px-4 py-2 transition-all shadow-md shadow-blue-500/20 font-mono"
+            >
+              <FiPlus size={13} />
+              <span>Create Assessment</span>
+            </button>
+          )}
+        </div>
+
+        {assessments.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-neutral-200 bg-white p-12 text-center">
+            <FiLayers className="mx-auto text-neutral-300" size={28} />
+            <p className="mt-3 text-sm font-bold text-neutral-900">No Assessments Authored Yet</p>
+            <p className="mt-1 text-xs text-neutral-400 font-mono">
+              Create your first assessment to assign practice work to your cohort.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {assessments.map((a) => (
+              <motion.article
+                key={a.id}
+                whileHover={{ y: -2 }}
+                className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs hover:border-neutral-300 hover:shadow-md transition-all"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-neutral-500 uppercase">
-                    {x.name}
-                  </span>
-                  <span className="text-base font-black font-mono text-neutral-950">
-                    {x.score}%
-                  </span>
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span
+                      className={`rounded px-2 py-0.5 text-[9px] font-mono font-bold uppercase border ${statusBadge(a.status)}`}
+                    >
+                      {a.status}
+                    </span>
+                    <span className="rounded bg-blue-50 border border-blue-100 px-2 py-0.5 text-[9px] font-mono font-bold uppercase text-[#0038FF]">
+                      {a.difficulty}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-neutral-950 line-clamp-2">{a.title}</h3>
+                    <p className="text-xs text-neutral-500 mt-1 line-clamp-2 leading-relaxed">
+                      {a.description || 'No description provided.'}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-1 border-t border-neutral-100 text-[11px] font-mono">
+                    <div className="pt-2">
+                      <p className="text-neutral-400 uppercase text-[10px]">Questions</p>
+                      <p className="font-bold text-neutral-900">{a.totalQuestions}</p>
+                    </div>
+                    <div className="pt-2">
+                      <p className="text-neutral-400 uppercase text-[10px]">Time</p>
+                      <p className="font-bold text-neutral-900">{a.durationMinutes}m</p>
+                    </div>
+                    <div className="pt-2">
+                      <p className="text-neutral-400 uppercase text-[10px]">Pass</p>
+                      <p className="font-bold text-neutral-900">{a.passingPercentage}%</p>
+                    </div>
+                  </div>
                 </div>
-                <div className="h-1.5 w-full bg-neutral-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#0038FF] rounded-full"
-                    style={{ width: `${x.score}%` }}
-                  />
-                </div>
-              </div>
+                {deleting === a.id ? (
+                  <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 space-y-2">
+                    <p className="text-[11px] font-mono text-rose-700">Delete this assessment permanently?</p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleDelete(a.id)}
+                        className="flex-1 rounded bg-rose-600 px-2 py-1.5 text-[11px] font-mono font-semibold text-white hover:bg-rose-700"
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        onClick={() => setDeleting(null)}
+                        className="flex-1 rounded border border-neutral-200 px-2 py-1.5 text-[11px] font-mono font-semibold text-neutral-600 hover:bg-neutral-50"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setDeleting(a.id)}
+                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white text-neutral-500 hover:text-rose-600 hover:border-rose-200 py-2 text-xs font-mono font-semibold transition-all"
+                  >
+                    <FiTrash2 size={12} />
+                    <span>Delete</span>
+                  </button>
+                )}
+              </motion.article>
             ))}
           </div>
+        )}
+      </section>
 
-          {/* Qualitative Insights */}
-          <div className="grid gap-4 sm:grid-cols-2 pt-2">
-            <Insight
-              title="Demonstrated Proficiencies"
-              items={[
-                'Strong algorithmic logic & complexity analysis',
-                'High technical curiosity in distributed systems',
-                'Clear structured articulation and domain goals',
-              ]}
-            />
-            <Insight
-              title="Target Remediation Gaps"
-              danger
-              items={[
-                'Practice high-speed quantitative arithmetic',
-                'Structure system design leadership examples',
-                'Reinforce SQL execution and indexing concepts',
-              ]}
-            />
+      {/* Student Monitoring */}
+      <section className="space-y-4">
+        <div className="border-b border-neutral-200/80 pb-3">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
+            Cohort Telemetry
+          </span>
+          <h2 className="text-lg font-extrabold text-neutral-950 mt-0.5">Student Assessment Monitor</h2>
+        </div>
+
+        {monitor.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-neutral-200 bg-white p-12 text-center">
+            <FiUsers className="mx-auto text-neutral-300" size={28} />
+            <p className="mt-3 text-sm font-bold text-neutral-900">No Assigned Students</p>
+            <p className="mt-1 text-xs text-neutral-400 font-mono">
+              Students who select you as their mentor will appear here.
+            </p>
           </div>
-        </section>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {monitor.map((s) => {
+              const initials = (s.studentName || 'ST')
+                .split(' ')
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((x) => x[0])
+                .join('')
+                .toUpperCase();
+              const expanded = expandedStudent === s.studentId;
+              const attempts = studentAttempts[s.studentId] || [];
+              const avg = s.averagePercentage != null ? `${Math.round(s.averagePercentage)}%` : '—';
+              return (
+                <motion.article
+                  key={s.studentId}
+                  whileHover={{ y: -2 }}
+                  className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs hover:border-neutral-300 transition-all"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="h-10 w-10 shrink-0 rounded-lg bg-neutral-950 font-mono text-xs font-bold text-white flex items-center justify-center">
+                      {initials}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-bold text-neutral-950 truncate">{s.studentName}</h3>
+                      <p className="text-xs text-neutral-500 truncate font-mono mt-0.5">{s.studentEmail}</p>
+                    </div>
+                    <span className="shrink-0 rounded bg-blue-50 border border-blue-100 px-2 py-0.5 text-[9px] font-mono font-bold uppercase text-[#0038FF]">
+                      {s.completedAttempts}/{s.totalAttempts} Done
+                    </span>
+                  </div>
 
-        {/* Right: Advisor Feedback Panel */}
-        <FeedbackForm studentId={1} type="ASSESSMENT" />
+                  <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-neutral-100 text-center">
+                    <div>
+                      <p className="text-[10px] font-mono uppercase text-neutral-400 font-bold">Attempts</p>
+                      <p className="text-base font-black font-mono text-neutral-950">{s.totalAttempts}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono uppercase text-neutral-400 font-bold">Avg Score</p>
+                      <p className="text-base font-black font-mono text-[#0038FF]">{avg}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono uppercase text-neutral-400 font-bold">Best</p>
+                      <p className="text-base font-black font-mono text-neutral-950">
+                        {s.bestPercentage != null ? `${Math.round(s.bestPercentage)}%` : '—'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => toggleStudent(s)}
+                    className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 py-2 text-xs font-mono font-semibold transition-all"
+                  >
+                    <FiEye size={12} />
+                    <span>{expanded ? 'Hide Attempt History' : 'View Attempt History'}</span>
+                    <FiChevronDown
+                      size={12}
+                      className={`text-neutral-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {expanded && (
+                    <div className="mt-3 space-y-2 border-t border-neutral-100 pt-3">
+                      {attempts.length === 0 ? (
+                        <p className="text-[11px] text-neutral-400 font-mono text-center py-2">
+                          {studentAttempts[s.studentId]
+                            ? 'No assessment attempts recorded yet.'
+                            : 'Loading attempt history...'}
+                        </p>
+                      ) : (
+                        attempts.map((a) => (
+                          <div
+                            key={a.id}
+                            className="rounded-lg border border-neutral-100 bg-[#F8FAFC] p-2.5 space-y-1"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-bold text-neutral-900 truncate">{a.assessmentTitle}</p>
+                              <span
+                                className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase ${
+                                  a.status === 'SUBMITTED'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : a.status === 'IN_PROGRESS'
+                                      ? 'bg-blue-50 text-[#0038FF]'
+                                      : 'bg-neutral-100 text-neutral-500'
+                                }`}
+                              >
+                                {a.status === 'IN_PROGRESS' ? 'In Progress' : a.status}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-3 text-[10px] font-mono text-neutral-400">
+                              <span className="flex items-center gap-1">
+                                <FiClock size={9} />
+                                {a.submittedAt ? new Date(a.submittedAt).toLocaleDateString() : '—'}
+                              </span>
+                              <span>Attempt #{a.attemptNumber}</span>
+                              {a.status === 'SUBMITTED' && (
+                                <span
+                                  className={`font-bold ${
+                                    (a.percentage ?? 0) >= 60 ? 'text-emerald-600' : 'text-rose-500'
+                                  }`}
+                                >
+                                  {Math.round(a.percentage ?? 0)}%
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </motion.article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+// ── DEDICATED STUDENT MONITORING PAGE ───────────────────────────────
+export function StudentMonitorPage() {
+  const [monitor, setMonitor] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [expandedStudent, setExpandedStudent] = useState(null);
+  const [studentAttempts, setStudentAttempts] = useState({});
+
+  useEffect(() => {
+    mentorService
+      .getMonitoringOverview()
+      .then((mon) => setMonitor(mon || []))
+      .catch((err) => console.error('Failed to load monitoring data:', err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const toggleStudent = async (s) => {
+    if (expandedStudent === s.studentId) {
+      setExpandedStudent(null);
+      return;
+    }
+    setExpandedStudent(s.studentId);
+    if (!studentAttempts[s.studentId]) {
+      try {
+        const attempts = await mentorService.getStudentAttempts(s.studentId);
+        setStudentAttempts((prev) => ({ ...prev, [s.studentId]: attempts || [] }));
+      } catch (err) {
+        console.error('Failed to load attempts:', err);
+        setStudentAttempts((prev) => ({ ...prev, [s.studentId]: [] }));
+      }
+    }
+  };
+
+  const totals = useMemo(
+    () => ({
+      students: monitor.length,
+      attempts: monitor.reduce((sum, s) => sum + Number(s.totalAttempts || 0), 0),
+      inProgress: monitor.reduce((sum, s) => sum + Number(s.inProgressAttempts || 0), 0),
+      active: monitor.filter((s) => Number(s.totalAttempts || 0) > 0).length,
+    }),
+    [monitor]
+  );
+
+  if (loading) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="h-20 w-1/3 rounded-xl bg-neutral-200" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-32 rounded-2xl bg-neutral-200" />
+          ))}
+        </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 max-w-[1400px] mx-auto antialiased selection:bg-[#0038FF] selection:text-white">
+      <Heading eyebrow="Cohort Telemetry" title="Student Assessment Monitor">
+        Track assessment participation and performance across every student assigned to you.
+      </Heading>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Assigned Students" value={totals.students} icon={FiUsers} note="Your active cohort" />
+        <Stat label="Engaged Students" value={totals.active} icon={FiCheckCircle} note="Have attempted tests" />
+        <Stat label="Total Attempts" value={totals.attempts} icon={FiActivity} note="All recorded attempts" />
+        <Stat label="In Progress" value={totals.inProgress} icon={FiClock} note="Currently running" />
+      </div>
+
+      {monitor.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-neutral-200 bg-white p-12 text-center">
+          <FiUsers className="mx-auto text-neutral-300" size={28} />
+          <p className="mt-3 text-sm font-bold text-neutral-900">No Assigned Students</p>
+          <p className="mt-1 text-xs text-neutral-400 font-mono">
+            Students who select you as their mentor will appear here.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {monitor.map((s) => {
+            const initials = (s.studentName || 'ST')
+              .split(' ')
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((x) => x[0])
+              .join('')
+              .toUpperCase();
+            const expanded = expandedStudent === s.studentId;
+            const attempts = studentAttempts[s.studentId] || [];
+            const avg = s.averagePercentage != null ? Math.round(s.averagePercentage) : null;
+            return (
+              <motion.article
+                key={s.studentId}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-2xl border border-neutral-200 bg-white shadow-xs overflow-hidden"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-6">
+                  <div className="h-11 w-11 shrink-0 rounded-lg bg-neutral-950 font-mono text-xs font-bold text-white flex items-center justify-center">
+                    {initials}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-neutral-950 truncate">{s.studentName}</h3>
+                    <p className="text-xs text-neutral-500 truncate font-mono mt-0.5">{s.studentEmail}</p>
+                  </div>
+                  <div className="grid grid-cols-4 gap-3 text-center shrink-0">
+                    <div className="rounded-lg border border-neutral-200/60 bg-[#F8FAFC] px-3 py-2 min-w-[72px]">
+                      <p className="text-[9px] font-mono uppercase text-neutral-400 font-bold">Attempts</p>
+                      <p className="text-sm font-black font-mono text-neutral-950">{s.totalAttempts}</p>
+                    </div>
+                    <div className="rounded-lg border border-neutral-200/60 bg-[#F8FAFC] px-3 py-2 min-w-[72px]">
+                      <p className="text-[9px] font-mono uppercase text-neutral-400 font-bold">Completed</p>
+                      <p className="text-sm font-black font-mono text-neutral-950">{s.completedAttempts}</p>
+                    </div>
+                    <div className="rounded-lg border border-neutral-200/60 bg-[#F8FAFC] px-3 py-2 min-w-[72px]">
+                      <p className="text-[9px] font-mono uppercase text-neutral-400 font-bold">Avg</p>
+                      <p className="text-sm font-black font-mono text-[#0038FF]">{avg != null ? `${avg}%` : '—'}</p>
+                    </div>
+                    <div className="rounded-lg border border-neutral-200/60 bg-[#F8FAFC] px-3 py-2 min-w-[72px]">
+                      <p className="text-[9px] font-mono uppercase text-neutral-400 font-bold">Best</p>
+                      <p className="text-sm font-black font-mono text-neutral-950">
+                        {s.bestPercentage != null ? `${Math.round(s.bestPercentage)}%` : '—'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => toggleStudent(s)}
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 px-3.5 py-2 text-xs font-mono font-semibold transition-all"
+                  >
+                    <FiEye size={12} />
+                    <span className="hidden sm:inline">{expanded ? 'Hide' : 'History'}</span>
+                    <FiChevronDown
+                      size={12}
+                      className={`text-neutral-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
+
+                {expanded && (
+                  <div className="border-t border-neutral-100 bg-[#F8FAFC]/50 p-6 space-y-2.5">
+                    {attempts.length === 0 ? (
+                      <p className="text-xs text-neutral-400 font-mono text-center py-3">
+                        {studentAttempts[s.studentId]
+                          ? 'No assessment attempts recorded yet.'
+                          : 'Loading attempt history...'}
+                      </p>
+                    ) : (
+                      attempts.map((a) => {
+                        const pct = Math.round(a.percentage ?? 0);
+                        return (
+                          <div
+                            key={a.id}
+                            className="rounded-xl border border-neutral-200/70 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="text-xs font-bold text-neutral-950">{a.assessmentTitle}</p>
+                                <span className="rounded bg-blue-50 border border-blue-100 px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase text-[#0038FF]">
+                                  {a.difficulty}
+                                </span>
+                                <span
+                                  className={`rounded px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase ${
+                                    a.status === 'SUBMITTED'
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : a.status === 'IN_PROGRESS'
+                                        ? 'bg-blue-50 text-[#0038FF]'
+                                        : 'bg-neutral-100 text-neutral-500'
+                                  }`}
+                                >
+                                  {a.status === 'IN_PROGRESS' ? 'In Progress' : a.status}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-3 mt-1.5 text-[10px] font-mono text-neutral-400">
+                                <span>Attempt #{a.attemptNumber}</span>
+                                <span>
+                                  {a.status === 'SUBMITTED'
+                                    ? `✓ ${a.correctAnswers ?? 0} correct · ✗ ${a.wrongAnswers ?? 0} wrong · ${a.skippedAnswers ?? 0} skipped`
+                                    : a.submittedAt
+                                      ? '—'
+                                      : 'Not submitted'}
+                                </span>
+                                {a.timeTakenSecs != null && (
+                                  <span className="flex items-center gap-1">
+                                    <FiClock size={9} /> {Math.round(a.timeTakenSecs / 60)}m
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="w-full sm:w-44 shrink-0">
+                              <div className="flex justify-between text-[10px] font-mono mb-1">
+                                <span className="text-neutral-400 uppercase">Score</span>
+                                <span
+                                  className={`font-bold ${
+                                    a.status !== 'SUBMITTED'
+                                      ? 'text-neutral-400'
+                                      : pct >= 60
+                                        ? 'text-emerald-600'
+                                        : 'text-rose-500'
+                                  }`}
+                                >
+                                  {a.status === 'SUBMITTED' ? `${pct}%` : '—'}
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full bg-neutral-100 rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full transition-all duration-500 ${
+                                    pct >= 60 ? 'bg-emerald-500' : 'bg-rose-500'
+                                  }`}
+                                  style={{ width: `${a.status === 'SUBMITTED' ? pct : 0}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </motion.article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

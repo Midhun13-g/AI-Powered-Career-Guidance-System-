@@ -30,7 +30,7 @@ import static org.mockito.Mockito.*;
 public class AiCareerAnalysisServiceTest {
 
     @Mock
-    private HuggingFaceAIClient aiClient;
+    private LocalAIServiceClient aiClient;
 
     @Mock
     private AiCareerAnalysisRepository analysisRepository;
@@ -77,7 +77,7 @@ public class AiCareerAnalysisServiceTest {
         aiResponse.setExecutionTime(1.85);
         aiResponse.setResume(Map.of("skills", List.of("Java", "Spring Boot", "React")));
 
-        when(aiClient.analyzeResume(file)).thenReturn(aiResponse);
+        when(aiClient.analyzeResume(any(byte[].class), anyString())).thenReturn(aiResponse);
 
         AiAnalysisResultDto result = service.analyzeResume(10L, file);
 
@@ -120,7 +120,7 @@ public class AiCareerAnalysisServiceTest {
         savedAnalysis.setStatus(AnalysisStatus.PROCESSING);
 
         when(analysisRepository.save(any(AiCareerAnalysis.class))).thenReturn(savedAnalysis);
-        when(aiClient.analyzeResume(file)).thenThrow(new AIServiceException("AI_SERVICE_UNAVAILABLE", "Hugging Face Space is unreachable"));
+        when(aiClient.analyzeResume(any(byte[].class), anyString())).thenThrow(new AIServiceException("AI_SERVICE_UNAVAILABLE", "Local AI service is unreachable"));
 
         AIServiceException ex = assertThrows(AIServiceException.class, () -> service.analyzeResume(10L, file));
         assertEquals("AI_SERVICE_UNAVAILABLE", ex.getErrorCode());
@@ -197,6 +197,27 @@ public class AiCareerAnalysisServiceTest {
         assertEquals("IN_PROGRESS", objectMapper.readValue(entity.getRoadmapTaskStatuses(), Map.class).get("JOB-API:phase:1"));
         assertEquals("IN_PROGRESS", result.getData().getRoadmapTaskStatuses().get("JOB-API:phase:1"));
         verify(analysisRepository).save(entity);
+    }
+
+    @Test
+    void updateCourseStatus_PersistsCompletionAndUncompletion() {
+        AiCareerAnalysis entity = ownedStep9Analysis(503L);
+        when(analysisRepository.findById(503L)).thenReturn(Optional.of(entity));
+
+        service.updateCourseStatus(10L, 503L, "NODEJS::C1", true);
+        assertEquals(true, entity.getCompletedCourses().contains("NODEJS::C1"));
+
+        service.updateCourseStatus(10L, 503L, "NODEJS::C1", false);
+        assertFalse(entity.getCompletedCourses().contains("NODEJS::C1"));
+        verify(analysisRepository, times(2)).save(entity);
+    }
+
+    @Test
+    void updateCourseStatus_BlankKey_ThrowsException() {
+        AIServiceException ex = assertThrows(AIServiceException.class,
+                () -> service.updateCourseStatus(10L, 503L, " ", true));
+        assertEquals("INVALID_COURSE_KEY", ex.getErrorCode());
+        verifyNoInteractions(analysisRepository);
     }
 
     private AiCareerAnalysis ownedStep9Analysis(Long id) {

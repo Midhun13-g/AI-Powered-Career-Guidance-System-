@@ -63,7 +63,7 @@ import { MentorManagementPage, UserManagementPage } from './pages/admin/AccountM
 
 // Mentor
 import MentorLayout from './layouts/MentorLayout';
-import { AssessmentPage, MentorDashboard, Placeholder, ResumePage, StudentsPage as MentorStudentsPage } from './pages/mentor/MentorPages';
+import { AssessmentPage, MentorDashboard, Placeholder, ResumePage, StudentMonitorPage, StudentsPage as MentorStudentsPage } from './pages/mentor/MentorPages';
 import { BecomeMentor, MentorRegistration, MentorStatus } from './pages/mentor/MentorVerification';
 
 function App() {
@@ -163,6 +163,7 @@ function App() {
                 <Route path="students" element={<MentorStudentsPage />} />
                 <Route path="profiles" element={<MentorStudentsPage profiles />} />
                 <Route path="assessments" element={<AssessmentPage />} />
+                <Route path="monitoring" element={<StudentMonitorPage />} />
                 <Route path="resumes" element={<ResumePage />} />
                 <Route path="feedback" element={<Placeholder title="Feedback history" description="Review all feedback provided to your assigned students." />} />
                 <Route path="messages" element={<Placeholder title="Messages" description="Stay in touch with your assigned students." />} />

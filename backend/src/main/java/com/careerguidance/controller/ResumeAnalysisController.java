@@ -144,6 +144,21 @@ public class ResumeAnalysisController {
         return ResponseEntity.ok(analysisService.updateRoadmapStatus(userDetails.getId(), analysisId, request.get("taskKey"), request.get("status")));
     }
 
+    @PostMapping("/analyses/{analysisId}/course-status")
+    @Operation(summary = "Persist whether a recommended course has been completed")
+    public ResponseEntity<AiAnalysisResultDto> updateCourseStatus(
+            @AuthenticationPrincipal UserDetailsImpl userDetails,
+            @PathVariable Long analysisId,
+            @RequestBody Map<String, Object> request) {
+        Object completedRaw = request.get("completed");
+        boolean completed = Boolean.TRUE.equals(completedRaw)
+                || "true".equalsIgnoreCase(String.valueOf(completedRaw));
+        Object courseKeyRaw = request.get("courseKey");
+        return ResponseEntity.ok(analysisService.updateCourseStatus(
+                userDetails.getId(), analysisId,
+                courseKeyRaw == null ? null : String.valueOf(courseKeyRaw), completed));
+    }
+
     @DeleteMapping(value = {"/analyses/{analysisId}", "/{analysisId}/ai"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete an AI analysis by ID")

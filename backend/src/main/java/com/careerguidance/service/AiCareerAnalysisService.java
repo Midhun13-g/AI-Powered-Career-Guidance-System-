@@ -1,5 +1,8 @@
 package com.careerguidance.service;
 
+import java.io.IOException;
+import java.util.regex.Pattern;
+
 import com.careerguidance.constant.AnalysisStatus;
 import com.careerguidance.dto.*;
 import com.careerguidance.entity.AiCareerAnalysis;
@@ -26,13 +29,15 @@ public class AiCareerAnalysisService {
     private static final Logger logger = LoggerFactory.getLogger(AiCareerAnalysisService.class);
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(".pdf", ".docx", ".doc", ".txt");
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    /** Legacy payloads persist course_url as null, so only a real URL counts. */
+    private static final Pattern RESOLVED_COURSE_URL = Pattern.compile("\\\"course_url\\\"\\s*:\\s*\\\"https?://");
 
-    private final HuggingFaceAIClient aiClient;
+    private final LocalAIServiceClient aiClient;
     private final AiCareerAnalysisRepository analysisRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
 
-    public AiCareerAnalysisService(HuggingFaceAIClient aiClient,
+    public AiCareerAnalysisService(LocalAIServiceClient aiClient,
                                    AiCareerAnalysisRepository analysisRepository,
                                    UserRepository userRepository,
                                    ObjectMapper objectMapper) {
@@ -63,8 +68,16 @@ public class AiCareerAnalysisService {
         Long analysisId = analysis.getId();
         logger.info("Created initial AI analysis record ID {} for user ID {}", analysisId, userId);
 
+        byte[] resumeBytes;
         try {
-            AIAnalysisResponse aiResponse = aiClient.analyzeResume(file);
+            resumeBytes = file.getBytes();
+        } catch (IOException ex) {
+            logger.error("Failed to read uploaded resume file for user ID {}: {}", userId, ex.getMessage());
+            throw new AIServiceException("FILE_READ_ERROR", "Could not read uploaded resume file", ex);
+        }
+
+        try {
+            AIAnalysisResponse aiResponse = aiClient.analyzeResume(resumeBytes, originalFilename);
 
             analysis.setStatus(AnalysisStatus.COMPLETED);
             analysis.setHfRequestId(aiResponse.getRequestId());
@@ -79,11 +92,17 @@ public class AiCareerAnalysisService {
             analysis.setExplanations(serializeJson(aiResponse.getExplanations()));
             analysis.setCareerGuidance(serializeJson(aiResponse.getCareerGuidance()));
             analysis.setRoadmap(serializeJson(aiResponse.getRoadmap()));
-            analysis.setRawAiResponse(aiResponse.getRawAiResponse());
+            // Persist the complete local AI payload (including per-role guidance) so the
+            // UI can switch career targets and re-derive gaps/courses/roadmap locally.
+            // The same payload is returned with the upload response so role switching
+            // works immediately, without a follow-up history fetch.
+            String rawPayload = serializeJson(aiResponse);
+            analysis.setRawAiResponse(rawPayload);
 
             analysisRepository.save(analysis);
-            logger.info("Successfully updated analysis ID {} to COMPLETED", analysisId);
+            logger.info("Successfully updated analysis ID {} to COMPLETED using local AI service", analysisId);
 
+            aiResponse.setRawAiResponse(rawPayload);
             return AiAnalysisResultDto.success(analysisId, aiResponse);
 
         } catch (AIServiceException ex) {
@@ -107,9 +126,10 @@ public class AiCareerAnalysisService {
         return list.stream().map(this::toSummaryDto).toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AiAnalysisResultDto getFullAnalysis(Long userId, Long analysisId) {
         AiCareerAnalysis entity = getOwnedAnalysis(userId, analysisId);
+        healCourseLinks(entity);
         AIAnalysisResponse data = toAiAnalysisResponse(entity);
         return new AiAnalysisResultDto(
                 entity.getStatus() == AnalysisStatus.COMPLETED,
@@ -211,6 +231,29 @@ public class AiCareerAnalysisService {
         return getFullAnalysis(userId, analysisId);
     }
 
+    /**
+     * Marks a recommended course as completed (or un-marks it). Completion is
+     * stored as a JSON map keyed by a stable courseKey derived on the frontend
+     * from the recommendation content, so it survives payload re-normalization.
+     */
+    @Transactional
+    public AiAnalysisResultDto updateCourseStatus(Long userId, Long analysisId, String courseKey, boolean completed) {
+        if (courseKey == null || courseKey.isBlank()) {
+            throw new AIServiceException("INVALID_COURSE_KEY", "A course key is required.", HttpStatus.BAD_REQUEST);
+        }
+        AiCareerAnalysis entity = getOwnedAnalysis(userId, analysisId);
+        Map<String, Boolean> completedCourses = deserializeJson(entity.getCompletedCourses(), new TypeReference<Map<String, Boolean>>() {});
+        if (completedCourses == null) completedCourses = new LinkedHashMap<>();
+        if (completed) {
+            completedCourses.put(courseKey, true);
+        } else {
+            completedCourses.remove(courseKey);
+        }
+        entity.setCompletedCourses(serializeJson(completedCourses));
+        analysisRepository.save(entity);
+        return getFullAnalysis(userId, analysisId);
+    }
+
     @Transactional
     public void deleteAnalysis(Long userId, Long analysisId) {
         AiCareerAnalysis entity = getOwnedAnalysis(userId, analysisId);
@@ -292,6 +335,86 @@ public class AiCareerAnalysisService {
         return dto;
     }
 
+    /**
+     * Analyses saved before exact course links existed only contain course
+     * titles, which forced the UI to fall back to a Google search. This asks the
+     * AI service (Tavily backed, cached) to fill in the real URLs once and stores
+     * them, so the link always points at the actual course page.
+     */
+    private void healCourseLinks(AiCareerAnalysis entity) {
+        if (entity.getStatus() != AnalysisStatus.COMPLETED || !needsCourseLinkHealing(entity)) {
+            return;
+        }
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("raw", parseJsonTree(entity.getRawAiResponse()));
+        payload.put("courses", parseJsonTree(entity.getCourseRecommendations()));
+        if (payload.get("raw") == null && payload.get("courses") == null) {
+            return;
+        }
+
+        Map<String, Object> response = aiClient.resolveCourseLinks(payload);
+        if (response == null || !(response.get("payload") instanceof Map<?, ?> patched)) {
+            return;
+        }
+        Object stats = response.get("stats");
+        int resolved = stats instanceof Map<?, ?> statsMap && statsMap.get("resolved") instanceof Number number
+                ? number.intValue() : 0;
+        if (resolved == 0) {
+            return;
+        }
+
+        Object raw = patched.get("raw");
+        Object courses = patched.get("courses");
+        String rawJson = raw != null ? writeJson(raw) : null;
+        String coursesJson = courses != null ? writeJson(courses) : null;
+        if (rawJson == null && coursesJson == null) {
+            return;
+        }
+        if (rawJson != null) entity.setRawAiResponse(rawJson);
+        if (coursesJson != null) entity.setCourseRecommendations(coursesJson);
+        analysisRepository.save(entity);
+        logger.info("Resolved {} exact course link(s) for analysis ID {}", resolved, entity.getId());
+    }
+
+    private boolean needsCourseLinkHealing(AiCareerAnalysis entity) {
+        String raw = entity.getRawAiResponse();
+        String courses = entity.getCourseRecommendations();
+        boolean storedHasCourses = courses != null && courses.contains("course_name");
+        boolean rawHasCourses = raw != null && raw.contains("course_name");
+        if (!storedHasCourses && !rawHasCourses) {
+            return false;
+        }
+        if (storedHasCourses && !hasResolvedCourseUrl(courses)) {
+            return true;
+        }
+        return rawHasCourses && !hasResolvedCourseUrl(raw);
+    }
+
+    private boolean hasResolvedCourseUrl(String json) {
+        return json != null && RESOLVED_COURSE_URL.matcher(json).find();
+    }
+
+    private Object parseJsonTree(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(json, Object.class);
+        } catch (Exception ex) {
+            logger.debug("Unable to parse stored AI payload for course link healing: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    private String writeJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (Exception ex) {
+            logger.warn("Unable to serialize healed AI payload: {}", ex.getMessage());
+            return null;
+        }
+    }
+
     private AIAnalysisResponse toAiAnalysisResponse(AiCareerAnalysis entity) {
         AIAnalysisResponse resp = new AIAnalysisResponse();
         resp.setSuccess(entity.getStatus() == AnalysisStatus.COMPLETED);
@@ -329,6 +452,8 @@ public class AiCareerAnalysisService {
         resp.setSelectedRoleId(entity.getSelectedRoleId());
         Map<String, String> statuses = deserializeJson(entity.getRoadmapTaskStatuses(), new TypeReference<Map<String, String>>() {});
         resp.setRoadmapTaskStatuses(statuses != null ? statuses : Collections.emptyMap());
+        Map<String, Boolean> completedCourses = deserializeJson(entity.getCompletedCourses(), new TypeReference<Map<String, Boolean>>() {});
+        resp.setCompletedCourses(completedCourses != null ? completedCourses : Collections.emptyMap());
 
         return resp;
     }
@@ -339,14 +464,31 @@ public class AiCareerAnalysisService {
         try {
             Object parsed = objectMapper.readValue(rawAiResponse, Object.class);
             Object root = parsed instanceof List<?> list && !list.isEmpty() ? list.get(0) : parsed;
-            if (!(root instanceof Map<?, ?> rootMap) || !(rootMap.get("final_result") instanceof Map<?, ?> finalMap)) return false;
+            if (!(root instanceof Map<?, ?> rootMap)) return false;
+
+            // Local AI payload: selectable roles are the ranked job matches and the
+            // per-role guidance entries carried at the payload root.
+            for (Object item : asObjectList(rootMap.get("job_matches"))) {
+                Map<String, Object> job = asObjectMap(item);
+                Object jobId = job.get("job_id");
+                if (jobId != null && roleId.equals(String.valueOf(jobId))) return true;
+            }
+            for (Object item : asObjectList(rootMap.get("role_guidance"))) {
+                Map<String, Object> job = asObjectMap(asObjectMap(item).get("job"));
+                Object jobId = job.get("job_id");
+                if (jobId != null && roleId.equals(String.valueOf(jobId))) return true;
+            }
+
+            if (!(rootMap.get("final_result") instanceof Map<?, ?> finalMap)) return false;
             for (Object item : asObjectList(finalMap.get("top_5_roles"))) {
                 Map<String, Object> role = asObjectMap(item);
-                if (roleId.equals(String.valueOf(role.get("job_id")))) return true;
+                Object jobId = role.get("job_id");
+                if (jobId != null && roleId.equals(String.valueOf(jobId))) return true;
             }
             for (Object item : asObjectList(finalMap.get("role_guidance"))) {
                 Map<String, Object> job = asObjectMap(asObjectMap(item).get("job"));
-                if (roleId.equals(String.valueOf(job.get("job_id")))) return true;
+                Object jobId = job.get("job_id");
+                if (jobId != null && roleId.equals(String.valueOf(jobId))) return true;
             }
             return false;
         } catch (Exception ex) {

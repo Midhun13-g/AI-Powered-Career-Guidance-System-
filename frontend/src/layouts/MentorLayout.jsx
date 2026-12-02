@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import { 
   FiGrid, FiUsers, FiBookOpen, FiFileText, 
   FiCheckSquare, FiMessageSquare, FiUser, FiLogOut, 
-  FiMenu, FiX, FiShield 
+  FiMenu, FiX, FiShield, FiActivity 
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: 'Dashboard', to: '/mentor', icon: FiGrid },
   { label: 'Assigned Students', to: '/mentor/students', icon: FiUsers },
   { label: 'Assessments', to: '/mentor/assessments', icon: FiBookOpen },
+  { label: 'Student Monitor', to: '/mentor/monitoring', icon: FiActivity },
   { label: 'Resume Reviews', to: '/mentor/resumes', icon: FiFileText },
   { label: 'Feedback Hub', to: '/mentor/feedback', icon: FiCheckSquare },
   { label: 'Messages', to: '/mentor/messages', icon: FiMessageSquare },

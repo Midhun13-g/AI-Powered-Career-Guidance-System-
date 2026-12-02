@@ -1,0 +1,92 @@
+{
+  "course|complete-python-developer-zero-to-mastery|udemy": {
+    "status": "resolved",
+    "ts": 1790538226.73688,
+    "url": "https://www.udemy.com/course/complete-python-developer-zero-to-mastery"
+  },
+  "course|deep-learning-specialization|coursera-deeplearningai": {
+    "status": "resolved",
+    "ts": 1790537582.737701,
+    "url": "https://www.deeplearning.ai/specializations/deep-learning"
+  },
+  "course|docker-kubernetes-the-practical-guide|udemy": {
+    "status": "resolved",
+    "ts": 1790538226.735822,
+    "url": "https://www.udemy.com/course/docker-kubernetes-the-practical-guide"
+  },
+  "course|fastapi-modern-python-web-development|testdrivenio": {
+    "status": "resolved",
+    "ts": 1790537583.0327494,
+    "url": "https://www.udemy.com/course/fastapi-masterclass-python-api-development"
+  },
+  "course|nodejs-express-mongodb-more-complete-bootcamp|udemy": {
+    "status": "resolved",
+    "ts": 1790538226.7378366,
+    "url": "https://www.udemy.com/course/nodejs-express-mongodb-bootcamp"
+  },
+  "course|the-complete-sql-postgresql-bootcamp|udemy": {
+    "status": "resolved",
+    "ts": 1790538226.7328277,
+    "url": "https://www.udemy.com/course/the-complete-sql-bootcamp-30-hours-go-from-zero-to-hero"
+  },
+  "target|ci-cd": {
+    "status": "resolved",
+    "ts": 1790536996.4103456,
+    "url": "https://docs.github.com/en/actions/get-started/quickstart"
+  },
+  "target|css3": {
+    "status": "resolved",
+    "ts": 1790536981.55719,
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS"
+  },
+  "target|html5": {
+    "status": "resolved",
+    "ts": 1790536981.560725,
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML"
+  },
+  "target|linux": {
+    "status": "resolved",
+    "ts": 1790536996.411338,
+    "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+  },
+  "target|microservices": {
+    "status": "resolved",
+    "ts": 1790536976.9961925,
+    "url": "https://microservices.io/patterns/index.html"
+  },
+  "target|mongodb": {
+    "status": "resolved",
+    "ts": 1790536981.580012,
+    "url": "https://www.mongodb.com/docs/manual/tutorial/getting-started/"
+  },
+  "target|pytorch": {
+    "status": "resolved",
+    "ts": 1790536977.0109317,
+    "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html"
+  },
+  "target|redis": {
+    "status": "resolved",
+    "ts": 1790536976.999746,
+    "url": "https://redis.io/docs/latest/develop/get-started/"
+  },
+  "target|sql": {
+    "status": "resolved",
+    "ts": 1790536702.772865,
+    "url": "https://www.postgresql.org/docs/current/tutorial.html"
+  },
+  "target|tailwind-css": {
+    "status": "resolved",
+    "ts": 1790536976.9942167,
+    "url": "https://tailwindcss.com/docs"
+  },
+  "target|tensorflow": {
+    "status": "resolved",
+    "ts": 1790536977.0119333,
+    "url": "https://www.tensorflow.org/tutorials"
+  },
+  "target|typescript": {
+    "status": "resolved",
+    "ts": 1790536472.5155275,
+    "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+  }
+}

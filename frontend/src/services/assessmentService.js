@@ -10,6 +10,8 @@ export const assessmentService = {
   submitAssessment: ({ sessionId }) => data(api.post('/api/assessment/submit', { sessionId })),
   getResult: sessionId => data(api.get(`/api/assessment/result/${sessionId}`)),
   getHistory: () => data(api.get('/api/assessment/history')),
+  getRecommended: () => data(api.get('/api/assessment/recommended')),
+  getCommon: () => data(api.get('/api/assessment/common')),
 };
 
 export const startAssessment = assessmentService.startAssessment;

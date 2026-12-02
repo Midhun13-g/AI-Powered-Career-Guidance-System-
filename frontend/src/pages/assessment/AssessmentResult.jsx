@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   FiTerminal,
@@ -24,14 +25,36 @@ import CareerPreviewCard from '../../components/assessment/CareerPreviewCard';
 import SkillRadarChart from '../../components/charts/SkillRadarChart';
 import InterestChart from '../../components/charts/InterestChart';
 import useAssessment from '../../hooks/useAssessment';
-import { calculateAssessmentResult } from '../../utils/assessmentScoring';
+import { calculateAssessmentResult, mapBackendResult } from '../../utils/assessmentScoring';
 
 export default function AssessmentResult() {
   const assessment = useAssessment();
-  const result =
-    assessment.result || calculateAssessmentResult(assessment.answers);
+  const [hydrated, setHydrated] = useState(false);
 
-  if (assessment.loading) return <LoadingAnimation />;
+  // Fetch the authoritative result the backend persisted on submit. The hook's
+  // in-memory result dies on navigation, which is why this page used to show
+  // zeros from a stale local fallback.
+  useEffect(() => {
+    if (assessment.result || !assessment.assessmentId) {
+      setHydrated(true);
+      return;
+    }
+    assessment
+      .loadResult()
+      .catch(() => {})
+      .finally(() => setHydrated(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assessment.assessmentId]);
+
+  // Prefer the backend result; otherwise score the REAL answers against the
+  // REAL server questions. Returns null when nothing is scorable — never a
+  // fabricated all-zero profile.
+  const result = mapBackendResult(
+    assessment.result,
+    calculateAssessmentResult(assessment.answers, assessment.questions)
+  );
+
+  if (assessment.loading || !hydrated) return <LoadingAnimation />;
 
   if (!result) {
     return (
@@ -116,7 +139,7 @@ export default function AssessmentResult() {
                 Primary Trajectory Recommendation
               </span>
               <p className="text-base font-extrabold text-neutral-950 font-sans">
-                {result.careers?.[0]?.title || 'Backend Systems Engineer'}
+                {result.recommendedCategory || result.careers?.[0]?.title || 'Backend Systems Engineer'}
               </p>
             </div>
           </motion.div>

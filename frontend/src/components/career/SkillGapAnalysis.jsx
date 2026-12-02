@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, AlertTriangle, AlertCircle, Info, ShieldAlert } from 'lucide-react';
+import { Target, AlertTriangle, AlertCircle, Info, ShieldAlert, CheckCircle2 } from 'lucide-react';
 
 const PRIORITY_CONFIG = {
   HIGH: {
@@ -28,8 +28,14 @@ const PRIORITY_CONFIG = {
   },
 };
 
-export default function SkillGapAnalysis({ skillGaps, coverage, summary }) {
+export default function SkillGapAnalysis({ skillGaps, coverage, summary, completedSkills = [] }) {
   const gaps = Array.isArray(skillGaps) ? skillGaps : [];
+  const resolvedSet = new Set(
+    (Array.isArray(completedSkills) ? completedSkills : [])
+      .map((s) => String(s).trim().toLowerCase())
+      .filter(Boolean)
+  );
+  const isResolved = (skillName) => resolvedSet.has(String(skillName).trim().toLowerCase());
 
   const tiers = coverage ? [
     { key: 'required', label: 'Required', data: coverage.required, tone: 'bg-red-500' },
@@ -122,16 +128,34 @@ export default function SkillGapAnalysis({ skillGaps, coverage, summary }) {
                       {items.map((g, idx) => {
                         const skillName = typeof g === 'string' ? g : g.skill || g.name || JSON.stringify(g);
                         const reason = typeof g === 'object' && g.reason ? g.reason : null;
+                        const resolved = isResolved(skillName);
 
                         return (
-                          <div key={idx} className="rounded-xl bg-white p-3 border border-slate-100 shadow-sm">
-                            <p className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                              <span className="h-2 w-2 rounded-full bg-slate-400 shrink-0" />
-                              {skillName}
-                            </p>
-                            {reason && (
+                          <div
+                            key={idx}
+                            className={`rounded-xl p-3 border shadow-sm ${
+                              resolved ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-100'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <p className={`font-bold text-sm flex items-center gap-1.5 min-w-0 ${resolved ? 'text-emerald-900' : 'text-slate-900'}`}>
+                                <span className={`h-2 w-2 rounded-full shrink-0 ${resolved ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                                <span className="truncate">{skillName}</span>
+                              </p>
+                              {resolved && (
+                                <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                                  <CheckCircle2 size={11} /> Completed
+                                </span>
+                              )}
+                            </div>
+                            {reason && !resolved && (
                               <p className="text-xs text-slate-500 mt-1 pl-3.5 leading-relaxed">
                                 {reason}
+                              </p>
+                            )}
+                            {resolved && (
+                              <p className="text-[11px] text-emerald-700 mt-1 pl-3.5 font-semibold">
+                                ✓ Covered by a completed course
                               </p>
                             )}
                           </div>

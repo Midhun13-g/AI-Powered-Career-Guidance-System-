@@ -4,7 +4,7 @@ import {
   FiGrid, FiUsers, FiUserCheck, FiBookOpen, FiFileText,
   FiBarChart2, FiCpu, FiBriefcase, FiLayers, FiSettings,
   FiLogOut, FiMenu, FiX, FiPlusSquare, FiDatabase,
-  FiTrendingUp, FiCheckSquare
+  FiTrendingUp, FiCheckSquare, FiShield
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
@@ -16,6 +16,7 @@ const SECTIONS = [
       { label: 'User Directory', to: '/admin/users', icon: FiUsers },
       { label: 'Student Profiles', to: '/admin/students', icon: FiUserCheck },
       { label: 'Manage Mentors', to: '/admin/mentors/manage', icon: FiUsers },
+      { label: 'Verify Mentors', to: '/admin/mentors', icon: FiUserCheck },
     ],
   },
   {

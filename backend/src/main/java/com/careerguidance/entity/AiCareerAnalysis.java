@@ -74,6 +74,9 @@ public class AiCareerAnalysis {
     @Column(name = "roadmap_task_statuses", columnDefinition = "TEXT")
     private String roadmapTaskStatuses;
 
+    @Column(name = "completed_courses", columnDefinition = "TEXT")
+    private String completedCourses;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -248,6 +251,9 @@ public class AiCareerAnalysis {
 
     public String getRoadmapTaskStatuses() { return roadmapTaskStatuses; }
     public void setRoadmapTaskStatuses(String roadmapTaskStatuses) { this.roadmapTaskStatuses = roadmapTaskStatuses; }
+
+    public String getCompletedCourses() { return completedCourses; }
+    public void setCompletedCourses(String completedCourses) { this.completedCourses = completedCourses; }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;

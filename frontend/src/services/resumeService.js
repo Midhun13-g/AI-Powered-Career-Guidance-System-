@@ -27,6 +27,7 @@ export const getAiCareerGuidance = (analysisId) => api.get(`/api/resumes/${analy
 export const getAiRoadmap = (analysisId) => api.get(`/api/resumes/${analysisId}/roadmap`);
 export const selectAiCareerRole = (analysisId, roleId) => api.post(`/api/resumes/analyses/${analysisId}/selected-role`, { roleId });
 export const updateAiRoadmapStatus = (analysisId, taskKey, status) => api.post(`/api/resumes/analyses/${analysisId}/roadmap-status`, { taskKey, status });
+export const updateAiCourseStatus = (analysisId, courseKey, completed) => api.post(`/api/resumes/analyses/${analysisId}/course-status`, { courseKey, completed });
 
 export const getResumeHistory = ()         => api.get('/api/resumes');
 export const getResume        = (id)       => api.get(`/api/resumes/${id}`);
