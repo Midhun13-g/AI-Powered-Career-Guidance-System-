@@ -45,6 +45,9 @@ import ResumeSkillProfile from './pages/resume/ResumeSkillProfile';
 import ResumeReport from './pages/resume/ResumeReport';
 import AICareerGuidancePage from './pages/resume/AICareerGuidancePage';
 
+// Interactive roadmaps
+import RoadmapPage from './pages/roadmap/RoadmapPage';
+
 // Admin — Resume Intelligence
 import ResumeAdminDashboard from './pages/admin/ResumeAdminDashboard';
 import SkillTaxonomyAdmin from './pages/admin/SkillTaxonomyAdmin';
@@ -129,6 +132,10 @@ function App() {
               <Route path="/resume/skill-profile" element={<ProtectedRoute><ResumeSkillProfile /></ProtectedRoute>} />
               <Route path="/resume/report" element={<ProtectedRoute><ResumeReport /></ProtectedRoute>} />
               <Route path="/resume/ai-guidance" element={<ProtectedRoute><AICareerGuidancePage /></ProtectedRoute>} />
+
+              {/* Interactive career roadmaps */}
+              <Route path="/roadmaps" element={<ProtectedRoute><RoadmapPage /></ProtectedRoute>} />
+              <Route path="/roadmaps/:slug" element={<ProtectedRoute><RoadmapPage /></ProtectedRoute>} />
 
               {/* Mentor verification */}
               <Route path="/become-mentor" element={<BecomeMentor />} />

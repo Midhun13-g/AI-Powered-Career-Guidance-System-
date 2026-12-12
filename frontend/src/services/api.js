@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+// In development requests stay relative to the page origin and the Vite dev
+// server proxies them to the backend (see vite.config.js). That way the app also
+// works when opened from another device on the LAN (http://192.168.x.x:5173),
+// where "localhost" would point at the visitor's own machine and the backend's
+// CORS policy would reject the cross-origin call. Set VITE_API_URL to point at
+// a different backend explicitly.
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
+  baseURL: configuredApiUrl || (import.meta.env.DEV ? '' : 'http://localhost:8080'),
 });
 
 api.interceptors.request.use((config) => {

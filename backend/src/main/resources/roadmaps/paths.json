@@ -1,0 +1,982 @@
+[
+  {
+    "id": "ai-agents",
+    "name": "AI Agents",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/ai-agents",
+    "topicCount": 103,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "ai-data-scientist",
+    "name": "AI and Data Scientist",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/ai-data-scientist",
+    "topicCount": 8,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "ai-engineer",
+    "name": "AI Engineer",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/ai-engineer",
+    "topicCount": 198,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "ai-product-builder",
+    "name": "AI Product Builder",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/ai-product-builder",
+    "topicCount": 53,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "ai-red-teaming",
+    "name": "AI Red Teaming",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/ai-red-teaming",
+    "topicCount": 64,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "android",
+    "name": "Android",
+    "category": "Mobile",
+    "roadmapUrl": "https://roadmap.sh/android",
+    "topicCount": 114,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "angular",
+    "name": "Angular",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/angular",
+    "topicCount": 159,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "api-design",
+    "name": "API Design",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/api-design",
+    "topicCount": 99,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "aspnet-core",
+    "name": "ASP.NET Core",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/aspnet-core",
+    "topicCount": 147,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "aws",
+    "name": "AWS",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/aws",
+    "topicCount": 101,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "backend",
+    "name": "Backend",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/backend",
+    "topicCount": 156,
+    "hasGraph": true,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "backend-beginner",
+    "name": "Backend Beginner",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/backend-beginner",
+    "topicCount": 26,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "bi-analyst",
+    "name": "BI Analyst",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/bi-analyst",
+    "topicCount": 203,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "blockchain",
+    "name": "Blockchain",
+    "category": "Games & Specialized",
+    "roadmapUrl": "https://roadmap.sh/blockchain",
+    "topicCount": 127,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "c",
+    "name": "C",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/c",
+    "topicCount": 147,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "claude-code",
+    "name": "Claude Code",
+    "category": "AI Coding Tools",
+    "roadmapUrl": "https://roadmap.sh/claude-code",
+    "topicCount": 160,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "cloud-computing",
+    "name": "Cloud Computing",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/cloud-computing",
+    "topicCount": 119,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/cloudflare",
+    "topicCount": 98,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "code-review",
+    "name": "Code Review",
+    "category": "Quality & Architecture",
+    "roadmapUrl": "https://roadmap.sh/code-review",
+    "topicCount": 5,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "codex",
+    "name": "Codex",
+    "category": "AI Coding Tools",
+    "roadmapUrl": "https://roadmap.sh/codex",
+    "topicCount": 116,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "computer-science",
+    "name": "Computer Science",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/computer-science",
+    "topicCount": 188,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "cpp",
+    "name": "C++",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/cpp",
+    "topicCount": 128,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "css",
+    "name": "CSS",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/css",
+    "topicCount": 104,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "category": "AI Coding Tools",
+    "roadmapUrl": "https://roadmap.sh/cursor",
+    "topicCount": 128,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "cyber-security",
+    "name": "Cyber Security",
+    "category": "Security",
+    "roadmapUrl": "https://roadmap.sh/cyber-security",
+    "topicCount": 302,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "data-analyst",
+    "name": "Data Analyst",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/data-analyst",
+    "topicCount": 102,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "data-engineer",
+    "name": "Data Engineer",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/data-engineer",
+    "topicCount": 197,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "datastructures-and-algorithms",
+    "name": "Data Structures and Algorithms",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/datastructures-and-algorithms",
+    "topicCount": 107,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "design-system",
+    "name": "Design System",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/design-system",
+    "topicCount": 124,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "devops",
+    "name": "DevOps",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/devops",
+    "topicCount": 140,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "devops-beginner",
+    "name": "Devops Beginner",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/devops-beginner",
+    "topicCount": 13,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "devrel",
+    "name": "DevRel Engineer",
+    "category": "Product & Management",
+    "roadmapUrl": "https://roadmap.sh/devrel",
+    "topicCount": 142,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "devsecops",
+    "name": "DevSecOps",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/devsecops",
+    "topicCount": 94,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "django",
+    "name": "Django",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/django",
+    "topicCount": 113,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "docker",
+    "name": "Docker",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/docker",
+    "topicCount": 56,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "elasticsearch",
+    "name": "Elasticsearch",
+    "category": "Databases",
+    "roadmapUrl": "https://roadmap.sh/elasticsearch",
+    "topicCount": 113,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "engineering-manager",
+    "name": "Engineering Manager",
+    "category": "Product & Management",
+    "roadmapUrl": "https://roadmap.sh/engineering-manager",
+    "topicCount": 133,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "flutter",
+    "name": "Flutter",
+    "category": "Mobile",
+    "roadmapUrl": "https://roadmap.sh/flutter",
+    "topicCount": 108,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "forward-deployed-engineer",
+    "name": "Forward Deployed Engineer",
+    "category": "Product & Management",
+    "roadmapUrl": "https://roadmap.sh/forward-deployed-engineer",
+    "topicCount": 97,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "frontend",
+    "name": "Frontend",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/frontend",
+    "topicCount": 121,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "frontend-beginner",
+    "name": "Frontend Beginner",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/frontend-beginner",
+    "topicCount": 9,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "full-stack",
+    "name": "Full Stack",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/full-stack",
+    "topicCount": 37,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "game-developer",
+    "name": "Game Developer",
+    "category": "Games & Specialized",
+    "roadmapUrl": "https://roadmap.sh/game-developer",
+    "topicCount": 144,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "git-github",
+    "name": "Git and GitHub",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/git-github",
+    "topicCount": 155,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "git-github-beginner",
+    "name": "Git and GitHub Beginner",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/git-github-beginner",
+    "topicCount": 5,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "golang",
+    "name": "Go",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/golang",
+    "topicCount": 172,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "graphql",
+    "name": "GraphQL",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/graphql",
+    "topicCount": 66,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "html",
+    "name": "HTML",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/html",
+    "topicCount": 88,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "inference-engineering",
+    "name": "Inference Engineering",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/inference-engineering",
+    "topicCount": 143,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "ios",
+    "name": "iOS",
+    "category": "Mobile",
+    "roadmapUrl": "https://roadmap.sh/ios",
+    "topicCount": 170,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "java",
+    "name": "Java",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/java",
+    "topicCount": 88,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "javascript",
+    "name": "JavaScript",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/javascript",
+    "topicCount": 126,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "kotlin",
+    "name": "Kotlin",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/kotlin",
+    "topicCount": 153,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "kubernetes",
+    "name": "Kubernetes",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/kubernetes",
+    "topicCount": 67,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "laravel",
+    "name": "Laravel",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/laravel",
+    "topicCount": 104,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "leetcode",
+    "name": "Leetcode",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/leetcode",
+    "topicCount": 156,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "linux",
+    "name": "Linux",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/linux",
+    "topicCount": 102,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "machine-learning",
+    "name": "Machine Learning",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/machine-learning",
+    "topicCount": 150,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "mlops",
+    "name": "MLOps",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/mlops",
+    "topicCount": 67,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "mongodb",
+    "name": "MongoDB",
+    "category": "Databases",
+    "roadmapUrl": "https://roadmap.sh/mongodb",
+    "topicCount": 106,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "network-engineer",
+    "name": "Network Engineer",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/network-engineer",
+    "topicCount": 202,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "nextjs",
+    "name": "Next.js",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/nextjs",
+    "topicCount": 94,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "nodejs",
+    "name": "Node.js",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/nodejs",
+    "topicCount": 113,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "openclaw",
+    "name": "OpenClaw",
+    "category": "AI Coding Tools",
+    "roadmapUrl": "https://roadmap.sh/openclaw",
+    "topicCount": 122,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "php",
+    "name": "PHP",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/php",
+    "topicCount": 121,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "postgresql-dba",
+    "name": "PostgreSQL",
+    "category": "Databases",
+    "roadmapUrl": "https://roadmap.sh/postgresql-dba",
+    "topicCount": 170,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "power-bi",
+    "name": "Power BI",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/power-bi",
+    "topicCount": 149,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "product-design",
+    "name": "Product Design",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/product-design",
+    "topicCount": 118,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "product-manager",
+    "name": "Product Manager",
+    "category": "Product & Management",
+    "roadmapUrl": "https://roadmap.sh/product-manager",
+    "topicCount": 119,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "prompt-engineering",
+    "name": "Prompt Engineering",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/prompt-engineering",
+    "topicCount": 95,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/python",
+    "topicCount": 87,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "python-data-analysis",
+    "name": "Python for Data Analysis",
+    "category": "Data & AI",
+    "roadmapUrl": "https://roadmap.sh/python-data-analysis",
+    "topicCount": 113,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "qa",
+    "name": "QA",
+    "category": "Quality & Architecture",
+    "roadmapUrl": "https://roadmap.sh/qa",
+    "topicCount": 146,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "r",
+    "name": "R",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/r",
+    "topicCount": 129,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "r-programming",
+    "name": "R Programming",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/r-programming",
+    "topicCount": 129,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "react",
+    "name": "React",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/react",
+    "topicCount": 83,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "react-native",
+    "name": "React Native",
+    "category": "Mobile",
+    "roadmapUrl": "https://roadmap.sh/react-native",
+    "topicCount": 95,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "redis",
+    "name": "Redis",
+    "category": "Databases",
+    "roadmapUrl": "https://roadmap.sh/redis",
+    "topicCount": 162,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "ruby",
+    "name": "Ruby",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/ruby",
+    "topicCount": 112,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "ruby-on-rails",
+    "name": "Ruby on Rails",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/ruby-on-rails",
+    "topicCount": 109,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "rust",
+    "name": "Rust",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/rust",
+    "topicCount": 122,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "scala",
+    "name": "Scala",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/scala",
+    "topicCount": 165,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "seo",
+    "name": "SEO",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/seo",
+    "topicCount": 216,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "server-side-game-developer",
+    "name": "Server Side Game Developer",
+    "category": "Games & Specialized",
+    "roadmapUrl": "https://roadmap.sh/server-side-game-developer",
+    "topicCount": 156,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "shell-bash",
+    "name": "Bash/Shell",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/shell-bash",
+    "topicCount": 174,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "software-architect",
+    "name": "Software Architect",
+    "category": "Quality & Architecture",
+    "roadmapUrl": "https://roadmap.sh/software-architect",
+    "topicCount": 112,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "software-design-architecture",
+    "name": "Software Design and Architecture",
+    "category": "Quality & Architecture",
+    "roadmapUrl": "https://roadmap.sh/software-design-architecture",
+    "topicCount": 94,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "spring-boot",
+    "name": "Spring Boot",
+    "category": "Backend & APIs",
+    "roadmapUrl": "https://roadmap.sh/spring-boot",
+    "topicCount": 46,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "sql",
+    "name": "SQL",
+    "category": "Languages & Computer Science",
+    "roadmapUrl": "https://roadmap.sh/sql",
+    "topicCount": 112,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "swift-ui",
+    "name": "Swift/Swift UI",
+    "category": "Mobile",
+    "roadmapUrl": "https://roadmap.sh/swift-ui",
+    "topicCount": 156,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "system-design",
+    "name": "System Design",
+    "category": "Quality & Architecture",
+    "roadmapUrl": "https://roadmap.sh/system-design",
+    "topicCount": 147,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "technical-writer",
+    "name": "Technical Writer",
+    "category": "Product & Management",
+    "roadmapUrl": "https://roadmap.sh/technical-writer",
+    "topicCount": 84,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "terraform",
+    "name": "Terraform",
+    "category": "DevOps & Cloud",
+    "roadmapUrl": "https://roadmap.sh/terraform",
+    "topicCount": 110,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "typescript",
+    "name": "TypeScript",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/typescript",
+    "topicCount": 93,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "ux-design",
+    "name": "UX Design",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/ux-design",
+    "topicCount": 94,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "vibe-coding",
+    "name": "Vibe Coding",
+    "category": "AI Coding Tools",
+    "roadmapUrl": "https://roadmap.sh/vibe-coding",
+    "topicCount": 58,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "vue",
+    "name": "Vue",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/vue",
+    "topicCount": 84,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  },
+  {
+    "id": "wordpress",
+    "name": "WordPress",
+    "category": "Frontend & Web UI",
+    "roadmapUrl": "https://roadmap.sh/wordpress",
+    "topicCount": 115,
+    "hasGraph": false,
+    "sourceRepository": "https://github.com/nilbuild/developer-roadmap",
+    "sourceCommit": "efef2fb0396e3154783911b493d7bd79e7d1b679"
+  }
+]

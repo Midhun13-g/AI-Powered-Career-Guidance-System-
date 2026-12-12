@@ -14,6 +14,7 @@ import {
   FiFileText,
   FiUploadCloud,
   FiCompass,
+  FiMap,
   FiLayers,
   FiSettings,
   FiX,
@@ -26,6 +27,7 @@ const NAV_SECTIONS = [
     label: 'Workspace',
     items: [
       { to: '/student/dashboard', label: 'Dashboard', icon: FiGrid },
+      { to: '/roadmaps', label: 'Career Roadmaps', icon: FiMap },
       { to: '/profile', label: 'Candidate Profile', icon: FiUser },
       { to: '/mentors', label: 'Find a Mentor', icon: FiUsers },
     ],
