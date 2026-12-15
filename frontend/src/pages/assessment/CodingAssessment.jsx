@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   FiExternalLink,
   FiCheckCircle,
@@ -17,6 +17,7 @@ import {
 } from 'react-icons/fi';
 import AppLayout from '../../components/layout/AppLayout';
 import useAssessment from '../../hooks/useAssessment';
+import api from '../../services/api';
 
 // Master problem bank mapped to curriculum competency vectors
 const CURATED_PROBLEM_BANK = [
@@ -98,9 +99,99 @@ const CURATED_PROBLEM_BANK = [
     description: 'Find two vertical boundaries that maximize trapped volume using a two-pointer converging search.',
     tags: ['Two Pointer', 'Greedy', 'Array'],
   },
+  {
+    id: 'PRB-07',
+    title: 'Debounce & Async Rate Limiter',
+    skillVector: 'Frontend & JavaScript',
+    careerTrack: 'Frontend Developer',
+    platform: 'LeetCode JS',
+    difficulty: 'Foundational',
+    timeEstimate: '15 mins',
+    benchmarkGapThreshold: 80,
+    link: 'https://leetcode.com/problems/debounce/',
+    description: 'Implement a production debounce utility to prevent redundant API calls during rapid UI input events.',
+    tags: ['JavaScript', 'Closures', 'Timers'],
+  },
+  {
+    id: 'PRB-08',
+    title: 'DOM Event Delegation & Interactive Card Grid',
+    skillVector: 'UI & Accessibility',
+    careerTrack: 'Frontend Developer',
+    platform: 'Frontend Mentor',
+    difficulty: 'Intermediate',
+    timeEstimate: '35 mins',
+    benchmarkGapThreshold: 75,
+    link: 'https://www.frontendmentor.io/challenges',
+    description: 'Build a responsive, keyboard-accessible component grid with state filtering and semantic HTML.',
+    tags: ['HTML/CSS', 'React', 'Accessibility'],
+  },
+  {
+    id: 'PRB-09',
+    title: 'Multi-Stage Dockerfile & Container Hardening',
+    skillVector: 'Containers & CI/CD',
+    careerTrack: 'DevOps Engineer',
+    platform: 'Exercism / KodeKloud',
+    difficulty: 'Intermediate',
+    timeEstimate: '30 mins',
+    benchmarkGapThreshold: 75,
+    link: 'https://kodekloud.com/free-labs/',
+    description: 'Optimize container image size and non-root execution using multi-stage Docker builds.',
+    tags: ['Docker', 'Linux', 'CI/CD'],
+  },
+  {
+    id: 'PRB-10',
+    title: 'Pandas DataFrame Filtering & Aggregation',
+    skillVector: 'Data Processing',
+    careerTrack: 'AI/ML Engineer',
+    platform: 'LeetCode Pandas',
+    difficulty: 'Foundational',
+    timeEstimate: '20 mins',
+    benchmarkGapThreshold: 80,
+    link: 'https://leetcode.com/studyplan/introduction-to-pandas/',
+    description: 'Clean, group, and transform tabular datasets using vectorized Python/Pandas operations.',
+    tags: ['Python', 'Pandas', 'Data Analysis'],
+  },
+  {
+    id: 'PRB-11',
+    title: 'Linux Shell & Privilege Escalation Basics',
+    skillVector: 'Security & Networking',
+    careerTrack: 'Cyber Security',
+    platform: 'OverTheWire Bandit',
+    difficulty: 'Foundational',
+    timeEstimate: '25 mins',
+    benchmarkGapThreshold: 80,
+    link: 'https://overthewire.org/wargames/bandit/',
+    description: 'Practice SSH, file permissions, and shell inspection challenges in a free interactive security wargame.',
+    tags: ['Linux', 'Security', 'Bash'],
+  },
 ];
 
-const TRACKS = ['All Recommended', 'Identified Gaps Only', 'Backend Developer', 'Data Engineer', 'Full Stack Developer', 'AI/ML Engineer'];
+const TRACKS = ['My Goal', 'All Recommended', 'Identified Gaps Only', 'Frontend Developer', 'Backend Developer', 'Full Stack Developer', 'Data Engineer', 'AI/ML Engineer', 'DevOps Engineer', 'Cyber Security'];
+
+function matchesCareerGoal(problem, goal) {
+  if (!goal?.goalName && !goal?.goalSlug) return true;
+  const g = `${goal.goalSlug || ''} ${goal.goalName || ''}`.toLowerCase();
+  const track = `${problem.careerTrack} ${problem.skillVector} ${(problem.tags || []).join(' ')}`.toLowerCase();
+  if (g.includes('frontend') || g.includes('react') || g.includes('vue') || g.includes('angular') || g.includes('ui') || g.includes('ux')) {
+    return track.includes('frontend') || track.includes('full stack');
+  }
+  if (g.includes('backend') || g.includes('spring') || g.includes('node') || g.includes('django') || g.includes('api')) {
+    return track.includes('backend') || track.includes('full stack') || track.includes('sql');
+  }
+  if (g.includes('full-stack') || g.includes('full stack')) {
+    return track.includes('full stack') || track.includes('frontend') || track.includes('backend');
+  }
+  if (g.includes('devops') || g.includes('cloud') || g.includes('docker') || g.includes('kubernetes') || g.includes('aws')) {
+    return track.includes('devops') || track.includes('backend');
+  }
+  if (g.includes('data') || g.includes('ai') || g.includes('ml') || g.includes('machine') || g.includes('bi-')) {
+    return track.includes('ai/ml') || track.includes('data');
+  }
+  if (g.includes('cyber') || g.includes('security') || g.includes('network')) {
+    return track.includes('security') || track.includes('devops');
+  }
+  return true;
+}
 
 const difficultyBadge = (val) => {
   const level = (val || '').toUpperCase();
@@ -122,8 +213,22 @@ const difficultyBadge = (val) => {
 export default function CodingAssessment() {
   const navigate = useNavigate();
   const assessment = useAssessment();
+  const [goal, setGoal] = useState(null);
   const [selectedFilter, setSelectedFilter] = useState('All Recommended');
   const [completed, setCompleted] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    api.get('/api/roadmaps/goal')
+      .then(({ data }) => {
+        if (active && (data?.goalName || data?.goalSlug)) {
+          setGoal(data);
+          setSelectedFilter('My Goal');
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   // Candidate skill scores ONLY from a real completed assessment result.
   // No hardcoded fallback map: without evidence every problem is shown
@@ -151,6 +256,9 @@ export default function CodingAssessment() {
   }, [candidateScores]);
 
   const filteredProblems = useMemo(() => {
+    if (selectedFilter === 'My Goal') {
+      return enrichedProblems.filter((p) => matchesCareerGoal(p, goal));
+    }
     if (selectedFilter === 'Identified Gaps Only') {
       return enrichedProblems.filter((p) => p.isGap);
     }
@@ -158,7 +266,7 @@ export default function CodingAssessment() {
       return enrichedProblems;
     }
     return enrichedProblems.filter((p) => p.careerTrack === selectedFilter);
-  }, [enrichedProblems, selectedFilter]);
+  }, [enrichedProblems, selectedFilter, goal]);
 
   const toggleCompleted = (id) => {
     setCompleted((prev) => ({
@@ -286,6 +394,41 @@ export default function CodingAssessment() {
         {/* ── Curated Filter Bar ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 pb-4">
           <div className="flex flex-wrap items-center gap-2">
+        {/* ── Goal Banner ── */}
+        {goal?.goalName ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0038FF]/20 bg-blue-50/70 px-5 py-3.5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0038FF] text-white">
+                <FiTarget size={16} />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#0038FF]">Goal-Aligned Coding Suggestions</p>
+                <p className="text-sm font-bold text-neutral-900">
+                  Prioritizing free coding challenges for <span className="text-[#0038FF]">{goal.goalName}</span>
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/roadmaps"
+              className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0038FF] hover:bg-blue-50"
+            >
+              Change Goal
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-5 py-3.5">
+            <p className="text-xs font-semibold text-neutral-600">
+              Set a Career Goal in Career Roadmaps to automatically get field-specific coding practice suggestions.
+            </p>
+            <Link
+              to="/roadmaps"
+              className="rounded-lg bg-[#0038FF] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0029cc]"
+            >
+              Set Career Goal
+            </Link>
+          </div>
+        )}
+
             <span className="text-xs font-mono font-bold text-neutral-400 uppercase mr-1 flex items-center gap-1">
               <FiFilter size={12} /> Target:
             </span>

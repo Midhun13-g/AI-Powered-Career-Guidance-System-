@@ -78,6 +78,7 @@ public final class RoadmapDtos {
             String id,
             String name,
             String category,
+            String roadmapType,
             String description,
             String roadmapUrl,
             int topicCount,
@@ -117,5 +118,33 @@ public final class RoadmapDtos {
     }
 
     public record ValidationResult(boolean validated, String message, ProgressUpdate progress) {
+    }
+
+    public record CareerGoal(
+            String goalSlug,
+            String goalName,
+            String category,
+            String roadmapType,
+            String roadmapUrl,
+            boolean hasGraph
+    ) {
+    }
+
+    public record GoalCourse(
+            String nodeId,
+            String topicTitle,
+            String phaseName,
+            String title,
+            String provider,
+            String url,
+            String resourceType,
+            String pricingType
+    ) {
+    }
+
+    public record GoalCoursesResponse(
+            CareerGoal goal,
+            List<GoalCourse> courses
+    ) {
     }
 }

@@ -108,8 +108,16 @@ public class RoadmapService {
 
     @Transactional(readOnly = true)
     public List<RoadmapDtos.Summary> listPaths(Long userId) {
+        return listPaths(userId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RoadmapDtos.Summary> listPaths(Long userId, String roadmapType) {
         List<CareerPath> paths = careerPathRepository.findAll(
                 Sort.by(Sort.Order.desc("hasGraph"), Sort.Order.asc("name")));
+        String normalizedType = (roadmapType == null || roadmapType.isBlank() || "all".equalsIgnoreCase(roadmapType))
+                ? null
+                : roadmapType.trim().toUpperCase();
         // Aggregate once instead of walking every graph for every catalogue row.
         Map<String, Integer> totals = new HashMap<>();
         for (Object[] row : nodeRepository.countTopicsByPath()) {
@@ -123,15 +131,25 @@ public class RoadmapService {
         }
         List<RoadmapDtos.Summary> out = new ArrayList<>(paths.size());
         for (CareerPath path : paths) {
+            String type = normalizedType(path);
+            if (normalizedType != null && !normalizedType.equals(type)) {
+                continue;
+            }
             int fallback = path.getTopicCount() == null ? 0 : path.getTopicCount();
             int total = path.isHasGraph() ? totals.getOrDefault(path.getId(), fallback) : fallback;
             int completed = path.isHasGraph() ? completedByPath.getOrDefault(path.getId(), 0) : 0;
             out.add(new RoadmapDtos.Summary(
-                    path.getId(), path.getName(), path.getCategory(), path.getDescription(),
+                    path.getId(), path.getName(), path.getCategory(), type, path.getDescription(),
                     path.getRoadmapUrl(), total, path.isHasGraph(), completed, total,
                     percent(completed, total)));
         }
         return out;
+    }
+
+    private String normalizedType(CareerPath path) {
+        return path.getRoadmapType() == null || path.getRoadmapType().isBlank()
+                ? "SKILL"
+                : path.getRoadmapType().toUpperCase();
     }
 
     private RoadmapDtos.Summary summary(CareerPath path, Long userId, PersonalizationContext context) {
@@ -146,7 +164,7 @@ public class RoadmapService {
                     .count();
         }
         return new RoadmapDtos.Summary(
-                path.getId(), path.getName(), path.getCategory(), path.getDescription(),
+                path.getId(), path.getName(), path.getCategory(), normalizedType(path), path.getDescription(),
                 path.getRoadmapUrl(), total, path.isHasGraph(), completed, total,
                 percent(completed, total));
     }
@@ -203,7 +221,7 @@ public class RoadmapService {
                 .count();
 
         RoadmapDtos.Summary summary = new RoadmapDtos.Summary(
-                path.getId(), path.getName(), path.getCategory(), path.getDescription(),
+                path.getId(), path.getName(), path.getCategory(), normalizedType(path), path.getDescription(),
                 path.getRoadmapUrl(), leaves.size(), true, completed, leaves.size(),
                 percent(completed, leaves.size()));
 
@@ -595,6 +613,122 @@ public class RoadmapService {
             }
         }
         return out;
+    }
+
+    // ------------------------------------------------------------------ goal & courses
+
+    @Transactional(readOnly = true)
+    public RoadmapDtos.CareerGoal getCareerGoal(Long userId) {
+        if (userId == null) {
+            return new RoadmapDtos.CareerGoal(null, null, null, null, null, false);
+        }
+        Optional<StudentProfile> profileOpt = studentProfileRepository.findByUserId(userId);
+        String slug = profileOpt.map(StudentProfile::getCareerGoalSlug).orElse(null);
+        String name = profileOpt.map(StudentProfile::getCareerGoal).orElse(null);
+
+        if ((slug == null || slug.isBlank()) && (name == null || name.isBlank())) {
+            AiCareerAnalysis latest = analysisRepository.findByUserIdOrderByCreatedAtDesc(userId)
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
+            if (latest != null && latest.getSelectedRoleId() != null && !latest.getSelectedRoleId().isBlank()) {
+                name = latest.getSelectedRoleId();
+            }
+        }
+
+        CareerPath matched = resolveCareerPath(slug, name);
+        if (matched != null) {
+            return new RoadmapDtos.CareerGoal(
+                    matched.getId(),
+                    matched.getName(),
+                    matched.getCategory(),
+                    normalizedType(matched),
+                    matched.getRoadmapUrl(),
+                    matched.isHasGraph());
+        }
+        return new RoadmapDtos.CareerGoal(slug, name, null, null, null, false);
+    }
+
+    @Transactional
+    public RoadmapDtos.CareerGoal setCareerGoal(Long userId, String goalSlug, String goalName) {
+        if (userId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+        }
+        CareerPath matched = resolveCareerPath(goalSlug, goalName);
+        String resolvedSlug = matched != null ? matched.getId() : (goalSlug != null && !goalSlug.isBlank() ? goalSlug.trim() : null);
+        String resolvedName = matched != null ? matched.getName() : (goalName != null && !goalName.isBlank() ? goalName.trim() : resolvedSlug);
+        if (resolvedName == null || resolvedName.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A career goal slug or name is required.");
+        }
+
+        StudentProfile profile = studentProfileRepository.findByUserId(userId).orElseGet(() -> {
+            StudentProfile created = new StudentProfile();
+            created.setUser(userRepository.getReferenceById(userId));
+            return created;
+        });
+        profile.setCareerGoalSlug(resolvedSlug);
+        profile.setCareerGoal(resolvedName);
+        studentProfileRepository.save(profile);
+
+        if (matched != null) {
+            return new RoadmapDtos.CareerGoal(
+                    matched.getId(),
+                    matched.getName(),
+                    matched.getCategory(),
+                    normalizedType(matched),
+                    matched.getRoadmapUrl(),
+                    matched.isHasGraph());
+        }
+        return new RoadmapDtos.CareerGoal(resolvedSlug, resolvedName, null, null, null, false);
+    }
+
+    @Transactional(readOnly = true)
+    public RoadmapDtos.GoalCoursesResponse getGoalCourses(Long userId) {
+        RoadmapDtos.CareerGoal goal = getCareerGoal(userId);
+        if (goal.goalSlug() == null || goal.goalSlug().isBlank()) {
+            return new RoadmapDtos.GoalCoursesResponse(goal, List.of());
+        }
+        List<TopicResource> resources = resourceRepository.findByNodePathId(goal.goalSlug());
+        List<RoadmapDtos.GoalCourse> courses = resources.stream()
+                .filter(res -> res.getUrl() != null && !res.getUrl().isBlank())
+                .sorted(Comparator.comparingInt((TopicResource res) -> priceRank(res.getPricingType()))
+                        .thenComparing(res -> res.getNode() != null ? res.getNode().getOrderIndex() : 0))
+                .map(res -> new RoadmapDtos.GoalCourse(
+                        res.getNode() != null ? res.getNode().getId() : null,
+                        res.getNode() != null ? res.getNode().getTitle() : "Topic",
+                        res.getNode() != null && res.getNode().getPhase() != null ? res.getNode().getPhase().getName() : "Core",
+                        res.getTitle(),
+                        res.getProvider(),
+                        res.getUrl(),
+                        res.getResourceType(),
+                        res.getPricingType()))
+                .toList();
+        return new RoadmapDtos.GoalCoursesResponse(goal, courses);
+    }
+
+    private CareerPath resolveCareerPath(String slug, String name) {
+        if (slug != null && !slug.isBlank()) {
+            Optional<CareerPath> byId = careerPathRepository.findById(slug.trim().toLowerCase());
+            if (byId.isPresent()) {
+                return byId.get();
+            }
+        }
+        if (name != null && !name.isBlank()) {
+            String target = normalize(name);
+            List<CareerPath> all = careerPathRepository.findAll();
+            for (CareerPath path : all) {
+                if (normalize(path.getId()).equals(target) || normalize(path.getName()).equals(target)) {
+                    return path;
+                }
+            }
+            for (CareerPath path : all) {
+                String normName = normalize(path.getName());
+                if (!normName.isEmpty() && (target.contains(normName) || normName.contains(target))) {
+                    return path;
+                }
+            }
+        }
+        return null;
     }
 
     private static int priceRank(String pricingType) {

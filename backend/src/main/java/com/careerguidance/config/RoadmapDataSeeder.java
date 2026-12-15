@@ -109,6 +109,8 @@ public class RoadmapDataSeeder implements ApplicationRunner {
             entity.setId(id);
             entity.setName(text(path, "name"));
             entity.setCategory(text(path, "category"));
+            String roadmapType = text(path, "roadmapType");
+            entity.setRoadmapType(roadmapType != null && !roadmapType.isBlank() ? roadmapType.toUpperCase() : "SKILL");
             entity.setRoadmapUrl(text(path, "roadmapUrl"));
             entity.setSourceRepository(text(path, "sourceRepository"));
             entity.setSourceCommit(text(path, "sourceCommit"));

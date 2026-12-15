@@ -41,6 +41,9 @@ public class CareerPath {
     @Column(name = "has_graph", nullable = false)
     private boolean hasGraph = false;
 
+    @Column(name = "roadmap_type", nullable = false, length = 20)
+    private String roadmapType = "SKILL";
+
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public String getName() { return name; }
@@ -59,4 +62,6 @@ public class CareerPath {
     public void setTopicCount(Integer topicCount) { this.topicCount = topicCount; }
     public boolean isHasGraph() { return hasGraph; }
     public void setHasGraph(boolean hasGraph) { this.hasGraph = hasGraph; }
+    public String getRoadmapType() { return roadmapType; }
+    public void setRoadmapType(String roadmapType) { this.roadmapType = roadmapType; }
 }

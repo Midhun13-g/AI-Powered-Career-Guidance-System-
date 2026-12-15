@@ -65,6 +65,8 @@ public class StudentProfile {
     private List<String> interests = new ArrayList<>();
 
     private String careerGoal;
+    @Column(name = "career_goal_slug", length = 80)
+    private String careerGoalSlug;
     private String preferredLocation;
     private String linkedinUrl;
     private String githubUrl;
@@ -250,6 +252,14 @@ public class StudentProfile {
 
     public void setCareerGoal(String careerGoal) {
         this.careerGoal = careerGoal;
+    }
+
+    public String getCareerGoalSlug() {
+        return careerGoalSlug;
+    }
+
+    public void setCareerGoalSlug(String careerGoalSlug) {
+        this.careerGoalSlug = careerGoalSlug;
     }
 
     public String getPreferredLocation() {

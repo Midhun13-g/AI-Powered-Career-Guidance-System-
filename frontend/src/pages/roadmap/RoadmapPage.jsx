@@ -5,7 +5,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import {
-  FiArrowLeft, FiChevronRight, FiCompass, FiExternalLink, FiLayers, FiMaximize,
+  FiArrowLeft, FiCheckCircle, FiChevronRight, FiCompass, FiExternalLink, FiLayers, FiMaximize,
   FiSearch, FiTarget, FiTrendingUp, FiZap,
 } from 'react-icons/fi';
 import api from '../../services/api';
@@ -42,21 +42,127 @@ function Stat({ icon: Icon, label, value, tone = 'text-neutral-900' }) {
 
 /* ------------------------------------------------------------------ explorer */
 
-function PathExplorer({ paths, loading }) {
+const ROADMAP_TYPE_TABS = [
+  { id: 'ALL', label: 'All Roadmaps' },
+  { id: 'ROLE', label: 'Role-based' },
+  { id: 'SKILL', label: 'Skill-based' },
+];
+
+function RoadmapCard({ path, activeGoalSlug, onSetGoal, settingGoalSlug }) {
+  const available = path.hasGraph;
+  const isRole = (path.roadmapType || '').toUpperCase() === 'ROLE';
+  const isGoal = activeGoalSlug && activeGoalSlug === path.id;
+  const saving = settingGoalSlug === path.id;
+
+  const card = (
+    <div className={`flex h-full flex-col justify-between rounded-xl border bg-white p-4 transition ${
+      isGoal
+        ? 'border-[#0038FF] ring-2 ring-[#0038FF]/15 shadow-sm'
+        : available
+          ? 'border-neutral-200 hover:border-[#0038FF]/40 hover:shadow-md'
+          : 'border-neutral-100 opacity-80'
+    }`}>
+      <div>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-sm font-black leading-snug text-neutral-900">{path.name}</h3>
+          <div className="flex shrink-0 items-center gap-1">
+            <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
+              isRole ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600'
+            }`}>
+              {isRole ? 'Role' : 'Skill'}
+            </span>
+            {available
+              ? <span className="rounded-full bg-[#0038FF]/10 px-2 py-0.5 text-[9px] font-bold text-[#0038FF]">Interactive</span>
+              : <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[9px] font-bold text-neutral-400">Catalogue</span>}
+          </div>
+        </div>
+        <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+          {path.category || 'Uncategorised'}
+        </p>
+      </div>
+      <div className="mt-4 space-y-2.5">
+        <div className="flex items-center justify-between text-[10px] font-semibold text-neutral-500">
+          <span>{path.topicCount} topics</span>
+          {available && <span>{path.completionPercent}% complete</span>}
+        </div>
+        {available && (
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
+            <div className="h-full rounded-full bg-[#0038FF]" style={{ width: `${path.completionPercent}%` }} />
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          {available ? (
+            <Link
+              to={`/roadmaps/${path.id}`}
+              className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0038FF] hover:underline"
+            >
+              Open visual roadmap
+              <FiChevronRight size={11} />
+            </Link>
+          ) : (
+            <span className="text-[10px] font-bold text-neutral-400">Graph not imported yet</span>
+          )}
+          <button
+            type="button"
+            disabled={saving || isGoal}
+            onClick={() => onSetGoal(path)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition ${
+              isGoal
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-[#0038FF] hover:bg-blue-50 hover:text-[#0038FF]'
+            }`}
+          >
+            {isGoal ? <><FiCheckCircle size={10} /> Active Goal</> : saving ? 'Saving…' : <><FiTarget size={10} /> Set as Goal</>}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+  return <div key={path.id}>{card}</div>;
+}
+
+function PathExplorer({ paths, loading, goal, onSetGoal, settingGoalSlug }) {
   const [query, setQuery] = useState('');
+  const [roadmapType, setRoadmapType] = useState('ROLE');
   const [category, setCategory] = useState('all');
 
+  const typeCounts = useMemo(() => {
+    const roleCount = paths.filter((p) => (p.roadmapType || '').toUpperCase() === 'ROLE').length;
+    const skillCount = paths.length - roleCount;
+    return { ALL: paths.length, ROLE: roleCount, SKILL: skillCount };
+  }, [paths]);
+
+  const pathsByType = useMemo(() => {
+    if (roadmapType === 'ALL') return paths;
+    return paths.filter((p) => ((p.roadmapType || 'SKILL').toUpperCase() === roadmapType));
+  }, [paths, roadmapType]);
+
   const categories = useMemo(
-    () => ['all', ...Array.from(new Set(paths.map((p) => p.category).filter(Boolean)))],
-    [paths],
+    () => ['all', ...Array.from(new Set(pathsByType.map((p) => p.category).filter(Boolean)))],
+    [pathsByType],
   );
 
-  const filtered = paths.filter((path) => {
+  useEffect(() => {
+    if (category !== 'all' && !categories.includes(category)) {
+      setCategory('all');
+    }
+  }, [categories, category]);
+
+  const filtered = useMemo(() => pathsByType.filter((path) => {
     const matchesQuery = !query.trim()
       || path.name.toLowerCase().includes(query.trim().toLowerCase());
     const matchesCategory = category === 'all' || path.category === category;
     return matchesQuery && matchesCategory;
-  });
+  }), [pathsByType, query, category]);
+
+  const roleFiltered = useMemo(
+    () => filtered.filter((p) => (p.roadmapType || '').toUpperCase() === 'ROLE'),
+    [filtered],
+  );
+  const skillFiltered = useMemo(
+    () => filtered.filter((p) => (p.roadmapType || 'SKILL').toUpperCase() !== 'ROLE'),
+    [filtered],
+  );
 
   return (
     <div className="space-y-5">
@@ -67,8 +173,8 @@ function PathExplorer({ paths, loading }) {
             Visual learning paths
           </h1>
           <p className="mt-1 max-w-2xl text-xs text-neutral-500">
-            Structured learning journeys: each path is grouped into sections, laid out as a
-            hierarchy, and keeps its official connectors and resources.
+            Structured learning journeys inspired by roadmap.sh: switch between Role-based career paths
+            and Skill-based technology tracks, each grouped into interactive sections.
           </p>
         </div>
         <div className="relative">
@@ -80,6 +186,73 @@ function PathExplorer({ paths, loading }) {
             className="w-56 rounded-lg border border-neutral-200 bg-white py-1.5 pl-7 pr-2 text-xs text-neutral-700 outline-none focus:border-[#0038FF]"
           />
         </div>
+      </div>
+
+      {goal?.goalName && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#0038FF]/25 bg-blue-50/70 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0038FF] text-white">
+              <FiTarget size={15} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#0038FF]">Active Career Goal</p>
+              <p className="text-sm font-black text-neutral-900">{goal.goalName}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {goal.hasGraph && goal.goalSlug && (
+              <Link
+                to={`/roadmaps/${goal.goalSlug}`}
+                className="rounded-lg bg-[#0038FF] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#0029cc]"
+              >
+                Open Visual Map
+              </Link>
+            )}
+            <Link
+              to="/courses"
+              className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-[11px] font-bold text-[#0038FF] hover:bg-blue-50"
+            >
+              Recommended Courses
+            </Link>
+            <Link
+              to="/assessments/coding"
+              className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-[11px] font-bold text-[#0038FF] hover:bg-blue-50"
+            >
+              Coding Practice
+            </Link>
+            <Link
+              to="/assessments/categories"
+              className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-[11px] font-bold text-[#0038FF] hover:bg-blue-50"
+            >
+              Assessments
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-3">
+        {ROADMAP_TYPE_TABS.map((tab) => {
+          const active = roadmapType === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setRoadmapType(tab.id)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
+                active
+                  ? 'border-[#0038FF] bg-[#0038FF] text-white shadow-sm'
+                  : 'border-neutral-200 bg-white text-neutral-600 hover:border-blue-200 hover:text-[#0038FF]'
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                active ? 'bg-white/20 text-white' : 'bg-neutral-100 text-neutral-500'
+              }`}>
+                {typeCounts[tab.id] ?? 0}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -101,48 +274,64 @@ function PathExplorer({ paths, loading }) {
 
       {loading ? (
         <p className="text-xs text-neutral-500">Loading career paths…</p>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-neutral-200 bg-white p-8 text-center">
+          <p className="text-xs font-semibold text-neutral-500">No roadmaps match your current filters.</p>
+        </div>
+      ) : roadmapType === 'ALL' ? (
+        <div className="space-y-6">
+          {roleFiltered.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-black uppercase tracking-wider text-neutral-700">
+                  Role-based Roadmaps ({roleFiltered.length})
+                </h2>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {roleFiltered.map((path) => (
+                  <RoadmapCard
+                    key={path.id}
+                    path={path}
+                    activeGoalSlug={goal?.goalSlug}
+                    onSetGoal={onSetGoal}
+                    settingGoalSlug={settingGoalSlug}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+          {skillFiltered.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-black uppercase tracking-wider text-neutral-700">
+                  Skill-based Roadmaps ({skillFiltered.length})
+                </h2>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {skillFiltered.map((path) => (
+                  <RoadmapCard
+                    key={path.id}
+                    path={path}
+                    activeGoalSlug={goal?.goalSlug}
+                    onSetGoal={onSetGoal}
+                    settingGoalSlug={settingGoalSlug}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((path) => {
-            const available = path.hasGraph;
-            const card = (
-              <div className={`flex h-full flex-col justify-between rounded-xl border bg-white p-4 transition ${
-                available ? 'border-neutral-200 hover:border-[#0038FF]/40 hover:shadow-md' : 'border-neutral-100 opacity-80'
-              }`}>
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-black leading-snug text-neutral-900">{path.name}</h3>
-                    {available
-                      ? <span className="rounded-full bg-[#0038FF]/10 px-2 py-0.5 text-[9px] font-bold text-[#0038FF]">Interactive</span>
-                      : <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[9px] font-bold text-neutral-400">Catalogue</span>}
-                  </div>
-                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                    {path.category || 'Uncategorised'}
-                  </p>
-                </div>
-                <div className="mt-4 space-y-2">
-                  <div className="flex items-center justify-between text-[10px] font-semibold text-neutral-500">
-                    <span>{path.topicCount} topics</span>
-                    {available && <span>{path.completionPercent}% complete</span>}
-                  </div>
-                  {available && (
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
-                      <div className="h-full rounded-full bg-[#0038FF]" style={{ width: `${path.completionPercent}%` }} />
-                    </div>
-                  )}
-                  <span className={`inline-flex items-center gap-1 text-[10px] font-bold ${
-                    available ? 'text-[#0038FF]' : 'text-neutral-400'
-                  }`}>
-                    {available ? 'Open visual roadmap' : 'Graph not imported yet'}
-                    {available && <FiChevronRight size={11} />}
-                  </span>
-                </div>
-              </div>
-            );
-            return available
-              ? <Link key={path.id} to={`/roadmaps/${path.id}`}>{card}</Link>
-              : <div key={path.id} title="Only the Backend graph is packaged in this build">{card}</div>;
-          })}
+          {filtered.map((path) => (
+            <RoadmapCard
+              key={path.id}
+              path={path}
+              activeGoalSlug={goal?.goalSlug}
+              onSetGoal={onSetGoal}
+              settingGoalSlug={settingGoalSlug}
+            />
+          ))}
         </div>
       )}
     </div>
@@ -151,7 +340,7 @@ function PathExplorer({ paths, loading }) {
 
 /* ------------------------------------------------------------------- canvas */
 
-function RoadmapWorkspace({ graph, setGraph }) {
+function RoadmapWorkspace({ graph, setGraph, goal, onSetGoal, settingGoalSlug }) {
   const { fitView, setCenter, setViewport } = useReactFlow();
   const canvasRef = useRef(null);
   const [layout, setLayout] = useState(null);
@@ -463,6 +652,22 @@ function RoadmapWorkspace({ graph, setGraph }) {
           <Stat icon={FiTarget} label="Target" value={personalization.targetRole || 'No analysis'} />
           <Stat icon={FiZap} label="Gaps" value={personalization.missingSkills?.length ?? 0} tone="text-fuchsia-600" />
           <Stat icon={FiCompass} label="Mastered" value={personalization.masteredNodes ?? 0} tone="text-emerald-600" />
+          <button
+            type="button"
+            disabled={settingGoalSlug === graph.path.id || goal?.goalSlug === graph.path.id}
+            onClick={() => onSetGoal(graph.path)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition ${
+              goal?.goalSlug === graph.path.id
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-[#0038FF] bg-[#0038FF] text-white hover:bg-[#0029cc]'
+            }`}
+          >
+            {goal?.goalSlug === graph.path.id
+              ? <><FiCheckCircle size={12} /> Active Goal</>
+              : settingGoalSlug === graph.path.id
+                ? 'Saving…'
+                : <><FiTarget size={12} /> Set as My Goal</>}
+          </button>
         </div>
       </div>
 
@@ -637,16 +842,44 @@ export default function RoadmapPage() {
   const [pathsLoading, setPathsLoading] = useState(true);
   const [graph, setGraph] = useState(null);
   const [graphLoading, setGraphLoading] = useState(false);
+  const [goal, setGoal] = useState(null);
+  const [settingGoalSlug, setSettingGoalSlug] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     let active = true;
     setPathsLoading(true);
-    api.get('/api/roadmaps')
-      .then(({ data }) => { if (active) setPaths(Array.isArray(data) ? data : []); })
+    Promise.all([
+      api.get('/api/roadmaps'),
+      api.get('/api/roadmaps/goal').catch(() => ({ data: null })),
+    ])
+      .then(([pathsRes, goalRes]) => {
+        if (!active) return;
+        setPaths(Array.isArray(pathsRes.data) ? pathsRes.data : []);
+        if (goalRes?.data?.goalName || goalRes?.data?.goalSlug) {
+          setGoal(goalRes.data);
+        }
+      })
       .catch(() => { if (active) setError('Could not load career paths.'); })
       .finally(() => { if (active) setPathsLoading(false); });
     return () => { active = false; };
+  }, []);
+
+  const handleSetGoal = useCallback(async (path) => {
+    if (!path?.id) return;
+    setSettingGoalSlug(path.id);
+    try {
+      const { data } = await api.put('/api/roadmaps/goal', {
+        goalSlug: path.id,
+        goalName: path.name,
+      });
+      setGoal(data);
+      window.dispatchEvent(new CustomEvent('career-goal-updated', { detail: data }));
+    } catch {
+      setError('Could not save career goal.');
+    } finally {
+      setSettingGoalSlug(null);
+    }
   }, []);
 
   useEffect(() => {
@@ -668,7 +901,15 @@ export default function RoadmapPage() {
   }, [slug]);
 
   if (!slug) {
-    return <PathExplorer paths={paths} loading={pathsLoading} />;
+    return (
+      <PathExplorer
+        paths={paths}
+        loading={pathsLoading}
+        goal={goal}
+        onSetGoal={handleSetGoal}
+        settingGoalSlug={settingGoalSlug}
+      />
+    );
   }
 
   if (graphLoading) {
@@ -698,7 +939,13 @@ export default function RoadmapPage() {
 
   return (
     <ReactFlowProvider>
-      <RoadmapWorkspace graph={graph} setGraph={setGraph} />
+      <RoadmapWorkspace
+        graph={graph}
+        setGraph={setGraph}
+        goal={goal}
+        onSetGoal={handleSetGoal}
+        settingGoalSlug={settingGoalSlug}
+      />
     </ReactFlowProvider>
   );
 }

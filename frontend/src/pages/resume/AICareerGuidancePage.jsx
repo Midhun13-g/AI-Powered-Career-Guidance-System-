@@ -19,6 +19,7 @@ import {
   FiClock,
   FiUser,
   FiActivity,
+  FiMap,
 } from 'react-icons/fi';
 
 import AppLayout from '../../components/layout/AppLayout';
@@ -42,6 +43,7 @@ import AIAnalysisLoading from '../../components/career/AIAnalysisLoading';
 import ErrorState from '../../components/career/ErrorState';
 import { analyzeResumeAI, getAiAnalysis, getAiAnalysisHistory, selectAiCareerRole, updateAiRoadmapStatus, updateAiCourseStatus } from
 '../../services/resumeService';
+import api from '../../services/api';
 import { normalizeAnalysisResponse } from '../../utils/normalizeAnalysis';
 
 function unwrapPayload(raw) {
@@ -244,7 +246,13 @@ export default function AICareerGuidancePage() {
     }
     setSavingRole(true);
     try {
-      applyUpdatedAnalysis(await selectAiCareerRole(analysisId, roleId));
+      const updated = await selectAiCareerRole(analysisId, roleId);
+      applyUpdatedAnalysis(updated);
+      const matchedRole = (jobMatches || []).find((m) => m.id === roleId);
+      const goalName = matchedRole?.title || roleId;
+      api.put('/api/roadmaps/goal', { goalName })
+        .then(({ data }) => window.dispatchEvent(new CustomEvent('career-goal-updated', { detail: data })))
+        .catch(() => {});
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to save the selected career role.');
     } finally {
@@ -455,6 +463,25 @@ export default function AICareerGuidancePage() {
 
           {activeTab === 'roadmap' && (
             <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0038FF]/20 bg-blue-50/70 px-5 py-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0038FF] text-white">
+                    <FiMap size={18} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#0038FF]">Interactive roadmap.sh Visual Map</p>
+                    <p className="text-sm font-bold text-neutral-900">
+                      Explore the full role-based visual graph{career.selectedRole?.title ? ` for ${career.selectedRole.title}` : ''} and lock it as your active goal.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  to="/roadmaps"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0038FF] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0029cc]"
+                >
+                  <FiMap size={13} /> Open Interactive Roadmaps
+                </Link>
+              </div>
               <CareerRoadmap roadmap={roadmap} onStatusChange={handleRoadmapStatus} savingTaskKey={savingTaskKey} />
             </div>
           )}

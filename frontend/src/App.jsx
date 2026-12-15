@@ -47,6 +47,7 @@ import AICareerGuidancePage from './pages/resume/AICareerGuidancePage';
 
 // Interactive roadmaps
 import RoadmapPage from './pages/roadmap/RoadmapPage';
+import RecommendedCoursesPage from './pages/roadmap/RecommendedCoursesPage';
 
 // Admin — Resume Intelligence
 import ResumeAdminDashboard from './pages/admin/ResumeAdminDashboard';
@@ -136,6 +137,7 @@ function App() {
               {/* Interactive career roadmaps */}
               <Route path="/roadmaps" element={<ProtectedRoute><RoadmapPage /></ProtectedRoute>} />
               <Route path="/roadmaps/:slug" element={<ProtectedRoute><RoadmapPage /></ProtectedRoute>} />
+              <Route path="/courses" element={<ProtectedRoute><RecommendedCoursesPage /></ProtectedRoute>} />
 
               {/* Mentor verification */}
               <Route path="/become-mentor" element={<BecomeMentor />} />

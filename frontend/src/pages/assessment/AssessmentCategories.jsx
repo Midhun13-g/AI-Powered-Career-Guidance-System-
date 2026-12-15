@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   FiSearch,
   FiBookOpen,
@@ -9,8 +9,11 @@ import {
   FiLayers,
   FiAlertCircle,
   FiTarget,
+  FiExternalLink,
+  FiZap,
 } from 'react-icons/fi';
 import AppLayout from '../../components/layout/AppLayout';
+import FreePracticeQuizModal from '../../components/assessment/FreePracticeQuizModal';
 import api from '../../services/api';
 
 const difficultyBadge = (val) => {
@@ -42,6 +45,8 @@ export default function AssessmentCategories() {
   // Missing skills from the student's latest AI resume analysis (real data).
   // Used to rank must-do assessments first — never hardcoded.
   const [missingSkills, setMissingSkills] = useState([]);
+  const [goal, setGoal] = useState(null);
+  const [quizOpen, setQuizOpen] = useState(false);
 
   useEffect(() => {
     api
@@ -49,6 +54,12 @@ export default function AssessmentCategories() {
       .then(({ data }) => setAssessments(data || []))
       .catch(() => setError('Unable to load standard examination modules.'))
       .finally(() => setLoading(false));
+    api
+      .get('/api/roadmaps/goal')
+      .then(({ data }) => {
+        if (data?.goalName || data?.goalSlug) setGoal(data);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -86,17 +97,18 @@ export default function AssessmentCategories() {
         (item.category || '').toLowerCase() === activeCategory.toLowerCase();
       return matchesSearch && matchesCategory;
     });
-    if (missingSkills.length === 0) return filtered;
-    // Must-do first: rank by overlap between the module text and the
-    // student's real missing skills from their latest resume analysis.
+    if (missingSkills.length === 0 && !goal?.goalName) return filtered;
+    // Must-do first: rank by overlap with career goal + missing skills.
+    const goalTokens = (goal?.goalName || '').toLowerCase().split(/\s+/).filter((t) => t.length > 2);
     const scored = filtered.map((item) => {
       const text = `${item.title || ''} ${item.description || ''} ${item.category || ''}`.toLowerCase();
       const hits = missingSkills.filter((s) => s && text.includes(String(s).toLowerCase()));
-      return { item, hits };
+      const goalMatch = goalTokens.some((t) => text.includes(t)) ? 1 : 0;
+      return { item, hits, goalMatch };
     });
-    scored.sort((a, b) => b.hits.length - a.hits.length);
-    return scored.map((s) => ({ ...s.item, _gapHits: s.hits }));
-  }, [assessments, query, activeCategory, missingSkills]);
+    scored.sort((a, b) => (b.goalMatch - a.goalMatch) || (b.hits.length - a.hits.length));
+    return scored.map((s) => ({ ...s.item, _gapHits: s.hits, _goalMatch: s.goalMatch > 0 }));
+  }, [assessments, query, activeCategory, missingSkills, goal]);
 
   const openAssessment = (assessment) => {
     navigate('/assessments/details', {
@@ -145,6 +157,65 @@ export default function AssessmentCategories() {
           <div className="text-xs font-mono text-neutral-400 flex items-center gap-1.5 shrink-0 self-start md:self-end">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>Repository Online</span>
+          </div>
+        </div>
+
+        {/* ── Free Live Practice Quiz & External Free Sources ── */}
+        <div className="rounded-2xl border border-[#0038FF]/20 bg-gradient-to-r from-blue-50/70 to-white p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-100/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0038FF]">
+                <FiZap size={11} /> Free Assessment Engine (OpenTDB + Built-in Bank)
+              </div>
+              <h2 className="text-base font-black text-neutral-900">
+                {goal?.goalName
+                  ? `Goal-Aligned Free Practice for ${goal.goalName}`
+                  : 'Free Live Computer Science Practice Quiz'}
+              </h2>
+              <p className="text-xs text-neutral-500">
+                Take an instant 10-question timed practice assessment powered by the free Open Trivia DB API (with automatic goal-specific fallback), or try free external skill certifications below.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setQuizOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0038FF] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0029cc]"
+              >
+                <FiZap size={13} /> Start Free Live Quiz
+              </button>
+              {!goal?.goalName && (
+                <Link
+                  to="/roadmaps"
+                  className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-bold text-neutral-700 hover:border-blue-200 hover:text-[#0038FF]"
+                >
+                  Set Career Goal
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-4">
+            {[
+              { name: 'roadmap.sh Quizzes', desc: 'Free topic quizzes & roadmaps', url: goal?.goalSlug ? `https://roadmap.sh/${goal.goalSlug}` : 'https://roadmap.sh' },
+              { name: 'HackerRank Certifications', desc: 'Free verified skill tests', url: 'https://www.hackerrank.com/skills-verification' },
+              { name: 'freeCodeCamp Exams', desc: 'Free developer certifications', url: 'https://www.freecodecamp.org/learn/' },
+              { name: 'TestDome Free Practice', desc: 'Role-based sample tests', url: 'https://www.testdome.com/tests' },
+            ].map((src) => (
+              <a
+                key={src.name}
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 transition hover:border-[#0038FF]/40 hover:shadow-xs"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-neutral-900">{src.name}</p>
+                  <p className="truncate text-[10px] text-neutral-500">{src.desc}</p>
+                </div>
+                <FiExternalLink size={12} className="shrink-0 text-[#0038FF]" />
+              </a>
+            ))}
           </div>
         </div>
 
@@ -307,6 +378,11 @@ export default function AssessmentCategories() {
         )}
 
       </div>
+      <FreePracticeQuizModal
+        open={quizOpen}
+        onClose={() => setQuizOpen(false)}
+        goalName={goal?.goalName}
+      />
     </AppLayout>
   );
 }

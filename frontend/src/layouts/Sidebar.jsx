@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -19,8 +20,11 @@ import {
   FiSettings,
   FiX,
   FiActivity,
+  FiBookOpen,
+  FiTarget,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 
 const NAV_SECTIONS = [
   {
@@ -28,6 +32,7 @@ const NAV_SECTIONS = [
     items: [
       { to: '/student/dashboard', label: 'Dashboard', icon: FiGrid },
       { to: '/roadmaps', label: 'Career Roadmaps', icon: FiMap },
+      { to: '/courses', label: 'Recommended Courses', icon: FiBookOpen },
       { to: '/profile', label: 'Candidate Profile', icon: FiUser },
       { to: '/mentors', label: 'Find a Mentor', icon: FiUsers },
     ],
@@ -138,9 +143,27 @@ function NavItem({ item, onClose }) {
 
 export default function Sidebar({ open, onClose }) {
   const { user } = useAuth();
+  const [goal, setGoal] = useState(null);
   const initials = user
     ? `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase()
     : 'CA';
+
+  useEffect(() => {
+    let active = true;
+    api.get('/api/roadmaps/goal')
+      .then(({ data }) => {
+        if (active && (data?.goalName || data?.goalSlug)) setGoal(data);
+      })
+      .catch(() => {});
+    const onGoalUpdated = (event) => {
+      if (event?.detail) setGoal(event.detail);
+    };
+    window.addEventListener('career-goal-updated', onGoalUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener('career-goal-updated', onGoalUpdated);
+    };
+  }, []);
 
   return (
     <>
@@ -201,6 +224,19 @@ export default function Sidebar({ open, onClose }) {
           className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-5 scrollbar-thin scrollbar-thumb-neutral-200"
           aria-label="Main navigation"
         >
+          {goal?.goalName && (
+            <Link
+              to={goal.hasGraph && goal.goalSlug ? `/roadmaps/${goal.goalSlug}` : '/roadmaps'}
+              onClick={onClose}
+              className="block rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2.5 transition hover:border-blue-200 hover:bg-blue-50"
+            >
+              <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-[#0038FF]">
+                <FiTarget size={11} />
+                <span>Active Goal</span>
+              </div>
+              <p className="mt-0.5 truncate text-xs font-black text-neutral-900">{goal.goalName}</p>
+            </Link>
+          )}
           {NAV_SECTIONS.map((section) => (
             <div key={section.label} className="space-y-1">
               <p className="px-3 pb-1 text-[9px] font-bold uppercase tracking-widest text-neutral-400 font-mono">
