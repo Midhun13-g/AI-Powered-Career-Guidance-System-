@@ -184,8 +184,8 @@ export default function CourseRecommendations({ courseRecommendations, onToggleC
                     </span>
                   )}
                   {semanticSim != null && (
-                    <span className="rounded-md bg-purple-50 px-2 py-0.5 font-bold text-purple-700 border border-purple-100" title="Semantic similarity between your learning need and this course">
-                      Sem. fit {Math.round(semanticSim * (semanticSim <= 1 ? 100 : 1))}%
+                    <span className="rounded-md bg-purple-50 px-2 py-0.5 font-bold text-purple-700 border border-purple-100" title="Relevance to your target learning goal">
+                      Relevance {Math.round(semanticSim * (semanticSim <= 1 ? 100 : 1))}%
                     </span>
                   )}
                 </div>

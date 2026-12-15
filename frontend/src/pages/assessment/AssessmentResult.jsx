@@ -62,7 +62,7 @@ export default function AssessmentResult() {
         <div className="max-w-4xl mx-auto py-12 antialiased selection:bg-[#0038FF] selection:text-white">
           <EmptyState
             title="No Evaluation Synthesized"
-            message="Complete a standardized assessment module to generate your cognitive skill vectors and role alignment preview."
+            message="Complete an assessment module to generate your skill profile and role match preview."
             action={
               <Link
                 to="/assessment"
@@ -87,17 +87,17 @@ export default function AssessmentResult() {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
-                Diagnostic Telemetry
+                Assessment Summary
               </span>
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 border border-blue-100 text-[#0038FF] text-[9px] font-bold font-mono uppercase">
-                <FiShield size={9} /> Evaluated & Calibrated
+                <FiShield size={9} /> Score Verified
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950">
               Career Readiness & Competency Synthesis
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
-              Synthesized scores across algorithmic problem-solving, cognitive reasoning, professional interests, and academic trajectory matches.
+              Scores across problem-solving, reasoning, career interests, and academic readiness.
             </p>
           </div>
 
@@ -122,10 +122,10 @@ export default function AssessmentResult() {
             <div>
               <div className="flex items-center justify-between border-b border-neutral-100 pb-3 mb-5">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
-                  Composite Index
+                  Overall Score
                 </span>
                 <span className="text-[10px] font-mono text-[#0038FF] bg-blue-50 border border-blue-100 px-2 py-0.5 rounded font-bold uppercase">
-                  Calibrated
+                  Verified
                 </span>
               </div>
 
@@ -194,7 +194,7 @@ export default function AssessmentResult() {
                   <h2 className="text-sm font-bold text-neutral-950">Skill Proficiency Polygon</h2>
                 </div>
               </div>
-              <span className="text-[10px] font-mono text-neutral-400">Multi-axis Vector</span>
+              <span className="text-[10px] font-mono text-neutral-400">Skill Balance</span>
             </div>
 
             <div className="pt-2">

@@ -36,7 +36,7 @@ export default function AIAnalysisLoading() {
           </div>
           <div className="flex items-center gap-2.5">
             <Loader2 className="animate-spin text-indigo-600" size={16} />
-            <span>Hugging Face AI Vector Embedding & Semantic Matching</span>
+            <span>Matching Your Skills &amp; Career Paths</span>
           </div>
           <div className="flex items-center gap-2.5">
             <Loader2 className="animate-spin text-purple-600" size={16} />

@@ -83,21 +83,16 @@ export default function AssessmentHistory() {
   const columns = [
     {
       key: 'name',
-      label: 'Evaluation Module',
-      render: (value, row) => (
-        <div className="space-y-0.5">
-          <p className="font-semibold text-neutral-950 text-xs sm:text-sm leading-snug">
-            {value}
-          </p>
-          <p className="text-[10px] font-mono text-neutral-400">
-            ID: #{row.assessmentId || '00'} · Attempt #{row.attemptId || '1'}
-          </p>
-        </div>
+      label: 'Assessment',
+      render: (value) => (
+        <p className="font-semibold text-neutral-950 text-xs sm:text-sm leading-snug">
+          {value}
+        </p>
       ),
     },
     {
       key: 'score',
-      label: 'Score Index',
+      label: 'Score',
       render: (value) => (
         <div className="flex items-center gap-2">
           <span className="font-mono font-bold text-xs text-neutral-900">
@@ -120,7 +115,7 @@ export default function AssessmentHistory() {
     },
     {
       key: 'date',
-      label: 'Timestamp',
+      label: 'Date',
       render: (value) => (
         <span className="font-mono text-xs text-neutral-500">
           {value
@@ -135,7 +130,7 @@ export default function AssessmentHistory() {
     },
     {
       key: 'status',
-      label: 'Audit Status',
+      label: 'Status',
       render: (value, row) => (
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border ${
@@ -167,7 +162,7 @@ export default function AssessmentHistory() {
             }
             className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white hover:border-[#0038FF] hover:text-[#0038FF] hover:bg-blue-50/40 text-neutral-700 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wide transition-all shadow-2xs group"
           >
-            <span>Audit Result</span>
+            <span>View Result</span>
             <FiArrowRight
               size={11}
               className="text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0038FF]"
@@ -188,25 +183,12 @@ export default function AssessmentHistory() {
         {/* ── Top Header Ribbon ── */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200/80 pb-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
-                Candidate Portfolio
-              </span>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 border border-blue-100 text-[#0038FF] text-[9px] font-bold font-mono uppercase">
-                <FiShield size={9} /> Verified Submissions
-              </span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950">
-              Assessment Attempt History
+              Assessment History
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
-              Historical record of your completed standardized tests, percentile distributions, and competency diagnostics.
+              View your completed assessments, scores, and past results.
             </p>
-          </div>
-
-          <div className="text-xs font-mono text-neutral-400 flex items-center gap-1.5 shrink-0 self-start sm:self-end">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span>Audit Ledger Online</span>
           </div>
         </div>
 
@@ -238,9 +220,6 @@ export default function AssessmentHistory() {
               <p className="text-3xl font-black text-neutral-950 font-mono tracking-tight">
                 {rows.length}
               </p>
-              <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
-                Submitted examination modules
-              </p>
             </div>
           </motion.div>
 
@@ -252,7 +231,7 @@ export default function AssessmentHistory() {
           >
             <div className="flex items-center justify-between text-neutral-400">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono">
-                Passed Modules
+                Passed
               </span>
               <div className="h-7 w-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
                 <FiCheckCircle size={14} />
@@ -261,9 +240,6 @@ export default function AssessmentHistory() {
             <div>
               <p className="text-3xl font-black text-neutral-950 font-mono tracking-tight">
                 {passedCount}
-              </p>
-              <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
-                Met or exceeded benchmark threshold
               </p>
             </div>
           </motion.div>
@@ -276,7 +252,7 @@ export default function AssessmentHistory() {
           >
             <div className="flex items-center justify-between text-neutral-400">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono">
-                Cohort Mean Score
+                Average Score
               </span>
               <div className="h-7 w-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0038FF]">
                 <FiActivity size={14} />
@@ -285,9 +261,6 @@ export default function AssessmentHistory() {
             <div>
               <p className="text-3xl font-black text-neutral-950 font-mono tracking-tight">
                 {average}%
-              </p>
-              <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
-                Aggregate proficiency index
               </p>
             </div>
           </motion.div>
@@ -298,15 +271,12 @@ export default function AssessmentHistory() {
         <section className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
-                Audited Log
-              </span>
-              <h2 className="text-sm font-bold text-neutral-950 mt-0.5">
-                Standardized Evaluation Records
+              <h2 className="text-sm font-bold text-neutral-950">
+                Completed Assessments
               </h2>
             </div>
             <span className="text-[10px] font-mono text-neutral-500 bg-neutral-100 px-2.5 py-1 rounded">
-              {rows.length} Record{rows.length === 1 ? '' : 's'} Total
+              {rows.length} Total
             </span>
           </div>
 
@@ -314,7 +284,7 @@ export default function AssessmentHistory() {
             columns={columns}
             data={rows}
             pageSize={8}
-            searchPlaceholder="Filter by evaluation module or date..."
+            searchPlaceholder="Search by assessment name or date..."
           />
         </section>
 

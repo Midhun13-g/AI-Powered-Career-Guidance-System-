@@ -28,10 +28,10 @@ class SHAPExplainer:
                 "quality_score": quality_score_w
             }
 
+            skill_phrase = f" in {target_skill}" if target_skill else ""
             human_readable = (
-                f"SHAP Analysis: Course '{course_name}' was recommended with a score of {rec_score}/100. "
-                f"Primary feature drivers: Skill Match ({int(skill_match_w*100)}%), "
-                f"Domain Relevance ({int(domain_score_w*100)}%), and Semantic Similarity ({int(sem_sim_w*100)}%)."
+                f"Recommended '{course_name}' to build practical proficiency{skill_phrase} "
+                f"based on your current profile and career goals."
             )
 
             return {
@@ -50,10 +50,9 @@ class RuleExplainer:
         course_name = recommendation_item.get("course_name", "")
         reason = recommendation_item.get("reason", "")
 
-        human_readable = (
-            f"Rule-Based Explanation: Recommended target '{course_name}' to bridge the identified skill gap in {target_skill}. "
-            f"Reason: {reason}"
-        )
+        skill_phrase = f" in {target_skill}" if target_skill else ""
+        reason_suffix = f" {reason}" if reason else ""
+        human_readable = f"Recommended '{course_name}' to help you build{skill_phrase}.{reason_suffix}".strip()
 
         return {
             "recommendation": course_name,

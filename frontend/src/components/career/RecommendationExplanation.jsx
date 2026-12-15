@@ -1,5 +1,5 @@
 import React from 'react';
-import { HelpCircle, Sparkles, Sliders, CheckCircle2 } from 'lucide-react';
+import { HelpCircle, Sparkles, Sliders } from 'lucide-react';
 
 export default function RecommendationExplanation({ explanations }) {
   const items = Array.isArray(explanations) ? explanations : [];
@@ -27,10 +27,6 @@ export default function RecommendationExplanation({ explanations }) {
       <div className="grid gap-6 md:grid-cols-2">
         {items.map((item, idx) => {
           const title = item.factor || item.recommendation || item.target || `Recommendation #${idx + 1}`;
-          const rawType = (item.explanation_type || item.type || '').toUpperCase();
-          const isShap = rawType.includes('SHAP');
-          const typeLabel = isShap ? 'SHAP Feature Contribution' : 'Recommendation Explanation';
-          
           const humanText = item.human_readable_explanation || item.explanation || item.reason || null;
           const features = item.feature_contributions || null;
           const featureEntries = features && typeof features === 'object' ? Object.entries(features) : [];
@@ -39,20 +35,10 @@ export default function RecommendationExplanation({ explanations }) {
             <div key={idx} className="rounded-2xl border border-slate-100 bg-slate-50/50 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-black text-slate-900 text-sm">{title}</h3>
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
-                  isShap
-                    ? 'bg-purple-100 text-purple-800 border-purple-200'
-                    : 'bg-blue-100 text-blue-800 border-blue-200'
-                }`}>
-                  {typeLabel}
-                </span>
               </div>
 
               {humanText && (
                 <div className="rounded-xl bg-white p-4 border border-slate-100 text-xs text-slate-700 leading-relaxed">
-                  <p className="font-semibold text-slate-900 mb-1 flex items-center gap-1.5">
-                    <CheckCircle2 size={13} className="text-emerald-500" /> Explanation Details
-                  </p>
                   {humanText}
                 </div>
               )}

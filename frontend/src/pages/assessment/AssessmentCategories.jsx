@@ -197,7 +197,7 @@ export default function AssessmentCategories() {
 
           <div className="grid gap-2.5 sm:grid-cols-4">
             {[
-              { name: 'roadmap.sh Quizzes', desc: 'Free topic quizzes & roadmaps', url: goal?.goalSlug ? `https://roadmap.sh/${goal.goalSlug}` : 'https://roadmap.sh' },
+              { name: 'Exercism Skill Tracks', desc: 'Free mentored coding & quizzes', url: 'https://exercism.org/tracks' },
               { name: 'HackerRank Certifications', desc: 'Free verified skill tests', url: 'https://www.hackerrank.com/skills-verification' },
               { name: 'freeCodeCamp Exams', desc: 'Free developer certifications', url: 'https://www.freecodecamp.org/learn/' },
               { name: 'TestDome Free Practice', desc: 'Role-based sample tests', url: 'https://www.testdome.com/tests' },
@@ -345,7 +345,7 @@ export default function AssessmentCategories() {
                         </p>
                       )}
                       <p className="mt-2 line-clamp-2 text-xs text-neutral-500 leading-relaxed">
-                        {assessment.description || 'Structured assessment benchmarking core domain proficiencies and algorithmic reasoning.'}
+                        {assessment.description || 'Structured assessment to test your core domain skills.'}
                       </p>
                     </div>
 

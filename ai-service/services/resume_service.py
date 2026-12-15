@@ -170,9 +170,8 @@ class ResumePipelineService:
                     "role_explanation": {
                         "summary": match.get("job_summary", ""),
                         "why_ranked_here": (
-                            f"Ranked #{match.get('rank', index + 1)} for this profile with a "
-                            f"{match['match_score']}% composite score (60% skill overlap and "
-                            f"40% semantic similarity of {match['semantic_similarity']})."
+                            f"{match['match_score']}% match based on your current skills "
+                            f"({len(match['matched_skills'])} matched) and career profile."
                         ),
                         "skills_you_have": match["matched_skills"],
                         "main_skill_gaps": match["missing_skills"],

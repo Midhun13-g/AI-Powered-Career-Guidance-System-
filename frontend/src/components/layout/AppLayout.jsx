@@ -1,5 +1,11 @@
 import DashboardLayout from '../../layouts/DashboardLayout';
+import CommandPalette from './CommandPalette';
 
 export default function AppLayout({ children }) {
-  return <DashboardLayout>{children}</DashboardLayout>;
+  return (
+    <DashboardLayout>
+      <CommandPalette />
+      {children}
+    </DashboardLayout>
+  );
 }

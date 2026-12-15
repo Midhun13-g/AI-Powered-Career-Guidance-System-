@@ -47,7 +47,7 @@ export function RootNode({ data }) {
         {data.pathName || data.node.title}
       </h1>
       <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.28em] text-slate-400">
-        roadmap.sh map · start here
+        CareerAI Visual Map · Start Here
       </p>
     </div>
   );

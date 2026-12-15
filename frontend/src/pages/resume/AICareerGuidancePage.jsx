@@ -37,6 +37,7 @@ import CareerRoadmap from '../../components/career/CareerRoadmap';
 import PipelineInsights from '../../components/career/PipelineInsights';
 import CareerWhatIf from '../../components/career/CareerWhatIf';
 import InterviewPrep from '../../components/career/InterviewPrep';
+import ResumeRoastWidget from '../../components/career/ResumeRoastWidget';
 import AICounselorPanel from '../../components/career/AICounselorPanel';
 import RawModelOutput from '../../components/career/RawModelOutput';
 import AIAnalysisLoading from '../../components/career/AIAnalysisLoading';
@@ -469,7 +470,7 @@ export default function AICareerGuidancePage() {
                     <FiMap size={18} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#0038FF]">Interactive roadmap.sh Visual Map</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#0038FF]">Interactive Career Visual Map</p>
                     <p className="text-sm font-bold text-neutral-900">
                       Explore the full role-based visual graph{career.selectedRole?.title ? ` for ${career.selectedRole.title}` : ''} and lock it as your active goal.
                     </p>
@@ -509,6 +510,7 @@ export default function AICareerGuidancePage() {
 
           {activeTab === 'prepare' && (
             <div className="space-y-6">
+              <ResumeRoastWidget goalName={career.selectedRole?.title || 'Backend Developer'} />
               <InterviewPrep skillGap={skillGap} courses={courses} resume={resume} roleTitle={career.selectedRole?.title} />
             </div>
           )}

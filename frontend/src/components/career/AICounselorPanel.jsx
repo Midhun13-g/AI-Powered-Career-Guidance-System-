@@ -11,7 +11,7 @@ const QUICK = [
 
 export default function AICounselorPanel({ normalized }) {
   const [messages, setMessages] = useState([
-    { from: 'bot', text: 'I answer only from your analyzed profile — no invented data. Ask me why a role fits, what to learn next, or whether you are placement ready.' },
+    { from: 'bot', text: 'I answer from your analyzed profile. Ask me why a role fits, what to learn next, or whether you are placement ready.' },
   ]);
   const [input, setInput] = useState('');
 
@@ -29,7 +29,7 @@ export default function AICounselorPanel({ normalized }) {
     }
     if (/learn next|what.*next|study/.test(s)) {
       const next = high.length > 0 ? high.slice(0, 3).map((g) => g.skill) : gaps.slice(0, 3).map((g) => g.skill);
-      return next.length > 0 ? `Learn next (highest priority gaps): ${next.join(', ')}.` : 'No gaps recorded — deepen your top-domain expertise.';
+      return next.length > 0 ? `Focus on learning these priority skills next: ${next.join(', ')}.` : 'No skill gaps found — keep deepening your core domain expertise.';
     }
     if (/missing|gap/.test(s)) {
       return gaps.length > 0

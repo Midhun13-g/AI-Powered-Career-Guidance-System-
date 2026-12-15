@@ -146,7 +146,7 @@ export default function AssessmentInstructions() {
                   { text: '32 items distributed across 4 domain sections', icon: FiLayers },
                   { text: 'Allocated duration: 35–45 minutes total', icon: FiClock },
                   { text: 'All required items must be committed before final submission', icon: FiCheckCircle },
-                  { text: 'Synthesizes skill radar vectors, gap analysis, and trajectory recommendations', icon: FiShield },
+                  { text: 'Generates your skill radar, gap analysis, and career recommendations', icon: FiShield },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3 text-xs text-neutral-700 leading-relaxed">
                     <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#0038FF]">

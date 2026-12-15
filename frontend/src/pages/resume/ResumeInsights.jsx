@@ -37,7 +37,7 @@ function buildInsights(report, skills) {
 
   if (skills.length >= 5) strengths.push(`Strong competency density with ${skills.length} extracted technical skills.`);
   if (ats >= 60) strengths.push(`High ATS structural compatibility score of ${Math.round(ats)}%.`);
-  if (score >= 70) strengths.push(`Composite resume quality index of ${Math.round(score)}% is above target screening benchmark.`);
+  if (score >= 70) strengths.push(`Overall resume score of ${Math.round(score)}% is above the target benchmark.`);
   if (eduSc >= 40) strengths.push('Academic credentials and degree timeline are verified and well-structured.');
   if (projSc >= 20) strengths.push('Project portfolio demonstrates clear scope and relevant technology stacks.');
 
@@ -45,7 +45,7 @@ function buildInsights(report, skills) {
   if (ats < 60) weaknesses.push(`ATS compatibility of ${Math.round(ats)}% is low — format with standard headings and role-specific keywords.`);
   if (projSc === 0) weaknesses.push('No technical projects detected — append at least 2 quantified project case studies.');
   if (eduSc === 0) weaknesses.push('Education schema could not be verified or is missing from candidate layout.');
-  if (score < 50) weaknesses.push('Composite score is below 50% — requires multi-section structural remediation.');
+  if (score < 50) weaknesses.push('Overall resume score is below 50% — consider strengthening multiple sections.');
 
   if (skills.length < 8) {
     recommendations.push({

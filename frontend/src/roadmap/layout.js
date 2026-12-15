@@ -93,8 +93,17 @@ const byOfficialOrder = (a, b) => (a.y - b.y) || (a.x - b.x);
  * a group rectangle are placed in the two wings next to their header, so the
  * hierarchy stays readable without a global graph layout pass.
  */
+const isPromoOrCopyrightNode = (node) => {
+  const title = (node.title || '').trim().toLowerCase();
+  if (!title) return false;
+  return title.includes('find the detailed version')
+    || title === 'roadmap.sh'
+    || title.includes('visit beginner friendly version')
+    || title.includes('beginner friendly version');
+};
+
 export async function computeLayout(graph, { collapsed = new Set(), level = 'all' } = {}) {
-  const nodes = graph.nodes || [];
+  const nodes = (graph.nodes || []).filter((node) => !isPromoOrCopyrightNode(node));
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const visible = new Set(nodes
     .filter((node) => level === 'all' || !node.phaseId || levelOfPhase(node.phaseId) === level)

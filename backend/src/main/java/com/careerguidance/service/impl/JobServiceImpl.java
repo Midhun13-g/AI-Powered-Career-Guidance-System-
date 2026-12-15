@@ -277,7 +277,7 @@ public class JobServiceImpl implements JobService {
                             : Math.round(((double) matched.size() / targetJobSkills.size()) * 1000.0) / 10.0;
 
                     String fallbackReasoning = String.format(
-                            "Deterministic skill overlap match (Fallback): %d of %d required competencies verified in candidate profile.",
+                            "Matches %d of %d required skills from your profile.",
                             matched.size(), targetJobSkills.size()
                     );
 

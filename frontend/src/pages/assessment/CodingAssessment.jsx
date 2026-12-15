@@ -276,8 +276,9 @@ export default function CodingAssessment() {
   };
 
   const highPriorityGapsCount = enrichedProblems.filter((p) => p.isGap).length;
-  const solvedCount = Object.values(completed).filter(Boolean).length;
-  const masteryPercentage = Math.round((solvedCount / (enrichedProblems.length || 1)) * 100);
+  const visibleTotal = filteredProblems.length || 1;
+  const visibleSolvedCount = filteredProblems.filter((p) => completed[p.id]).length;
+  const masteryPercentage = Math.round((visibleSolvedCount / visibleTotal) * 100);
 
   return (
     <AppLayout>
@@ -288,7 +289,7 @@ export default function CodingAssessment() {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
-                Dynamic Remediation
+                Coding Practice
               </span>
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 border border-blue-100 text-[#0038FF] text-[9px] font-bold font-mono uppercase">
               <FiZap size={14} className="text-[#0038FF]" />
@@ -299,14 +300,16 @@ export default function CodingAssessment() {
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
               {hasEvidence
-                ? 'Algorithmic challenges dynamically selected to close your specific diagnostic assessment skill gaps.'
-                : 'Curated practice library with real external problem links. Complete an assessment to personalize gap flags.'}
+                ? 'Coding challenges selected to strengthen your lower-scoring assessment areas.'
+                : goal?.goalName
+                  ? `Curated free coding challenges tailored for your ${goal.goalName} goal.`
+                  : 'Curated coding practice library with free external problem links.'}
             </p>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
             <button
-              onClick={() => navigate('/assessments')}
+              onClick={() => navigate('/assessments/categories')}
               className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 py-2.5 px-4 font-mono text-xs font-semibold tracking-wide transition-all shadow-2xs"
             >
               <FiArrowLeft size={13} />
@@ -314,6 +317,41 @@ export default function CodingAssessment() {
             </button>
           </div>
         </div>
+
+        {/* ── Goal Banner (Full-Width Top) ── */}
+        {goal?.goalName ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0038FF]/20 bg-blue-50/70 px-5 py-3.5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0038FF] text-white shrink-0">
+                <FiTarget size={16} />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#0038FF]">Goal-Aligned Coding Suggestions</p>
+                <p className="text-sm font-bold text-neutral-900">
+                  Prioritizing free coding challenges for <span className="text-[#0038FF]">{goal.goalName}</span>
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/roadmaps"
+              className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0038FF] hover:bg-blue-50"
+            >
+              Change Goal
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-5 py-3.5">
+            <p className="text-xs font-semibold text-neutral-600">
+              Set a Career Goal in Career Roadmaps to automatically get field-specific coding practice suggestions.
+            </p>
+            <Link
+              to="/roadmaps"
+              className="rounded-lg bg-[#0038FF] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0029cc]"
+            >
+              Set Career Goal
+            </Link>
+          </div>
+        )}
 
         {/* ── Diagnostic KPI Ribbon ── */}
         <div className="grid gap-4 sm:grid-cols-3">
@@ -325,7 +363,7 @@ export default function CodingAssessment() {
           >
             <div className="flex items-center justify-between text-neutral-400">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono">
-                Identified Gap Vectors
+                Focus Areas
               </span>
               <div className="h-7 w-7 rounded-lg bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-600">
                 <FiAlertTriangle size={14} />
@@ -336,7 +374,11 @@ export default function CodingAssessment() {
                 {highPriorityGapsCount} <span className="text-sm font-normal text-neutral-400 font-sans">Priority Areas</span>
               </p>
               <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
-                {hasEvidence ? 'Curated based on scores below benchmark' : 'No assessment evidence — showing full library'}
+                {hasEvidence
+                  ? 'Based on your assessment scores'
+                  : goal?.goalName && selectedFilter === 'My Goal'
+                    ? `Filtered for ${goal.goalName}`
+                    : 'Take an assessment to flag weak areas'}
               </p>
             </div>
           </motion.div>
@@ -357,7 +399,7 @@ export default function CodingAssessment() {
             </div>
             <div>
               <p className="text-3xl font-black text-neutral-950 font-mono tracking-tight">
-                {solvedCount} <span className="text-sm font-normal text-neutral-400 font-sans">/ {enrichedProblems.length}</span>
+                {visibleSolvedCount} <span className="text-sm font-normal text-neutral-400 font-sans">/ {filteredProblems.length}</span>
               </p>
               <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
                 Practice checklist (this device)
@@ -394,41 +436,6 @@ export default function CodingAssessment() {
         {/* ── Curated Filter Bar ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 pb-4">
           <div className="flex flex-wrap items-center gap-2">
-        {/* ── Goal Banner ── */}
-        {goal?.goalName ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0038FF]/20 bg-blue-50/70 px-5 py-3.5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0038FF] text-white">
-                <FiTarget size={16} />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#0038FF]">Goal-Aligned Coding Suggestions</p>
-                <p className="text-sm font-bold text-neutral-900">
-                  Prioritizing free coding challenges for <span className="text-[#0038FF]">{goal.goalName}</span>
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/roadmaps"
-              className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0038FF] hover:bg-blue-50"
-            >
-              Change Goal
-            </Link>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-5 py-3.5">
-            <p className="text-xs font-semibold text-neutral-600">
-              Set a Career Goal in Career Roadmaps to automatically get field-specific coding practice suggestions.
-            </p>
-            <Link
-              to="/roadmaps"
-              className="rounded-lg bg-[#0038FF] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0029cc]"
-            >
-              Set Career Goal
-            </Link>
-          </div>
-        )}
-
             <span className="text-xs font-mono font-bold text-neutral-400 uppercase mr-1 flex items-center gap-1">
               <FiFilter size={12} /> Target:
             </span>

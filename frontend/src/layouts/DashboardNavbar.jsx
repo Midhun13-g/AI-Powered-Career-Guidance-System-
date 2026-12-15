@@ -57,7 +57,7 @@ function NotificationPanel({ onClose }) {
         ))}
         {NOTIFICATIONS.length === 0 && (
           <div className="px-4 py-8 text-center">
-            <p className="text-xs text-neutral-400 font-mono">No pending telemetry alerts</p>
+            <p className="text-xs text-neutral-400 font-mono">No new notifications</p>
           </div>
         )}
       </div>

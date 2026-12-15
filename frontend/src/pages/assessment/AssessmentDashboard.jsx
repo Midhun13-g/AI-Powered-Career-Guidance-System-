@@ -139,7 +139,7 @@ export default function AssessmentDashboard() {
               Welcome back, {firstName}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
-              Standardized assessment telemetry, competency progression, and diagnostic interventions.
+              Track your assessment scores, skill progress, and recommended practice areas.
             </p>
           </div>
 
@@ -324,11 +324,11 @@ export default function AssessmentDashboard() {
               <div className="flex items-center justify-between border-b border-neutral-100 pb-3 mb-2">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
-                    Geometric Vector
+                    Skill Overview
                   </span>
                   <h2 className="text-sm font-bold text-neutral-950 mt-0.5">Skill Distribution Polygon</h2>
                 </div>
-                <span className="text-[10px] font-mono text-neutral-400">Calibrated</span>
+                <span className="text-[10px] font-mono text-neutral-400">Updated</span>
               </div>
 
               <div className="h-56 w-full flex items-center justify-center pt-2">
@@ -353,7 +353,7 @@ export default function AssessmentDashboard() {
             </div>
 
             <p className="text-[11px] text-neutral-400 font-mono text-center pt-2 border-t border-neutral-100">
-              Balanced multi-axis performance vector.
+              Balanced multi-skill performance.
             </p>
           </motion.div>
 
@@ -378,7 +378,7 @@ export default function AssessmentDashboard() {
               </h3>
               
               <p className="text-xs text-neutral-500 leading-relaxed">
-                Completing this evaluation will address your primary algorithmic bottleneck and elevate your Backend match from 72% to 88%.
+                Completing this evaluation will strengthen your key skill gap and boost your Backend match from 72% to 88%.
               </p>
 
               <button

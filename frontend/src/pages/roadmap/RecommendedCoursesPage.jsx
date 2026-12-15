@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   FiBookOpen, FiCompass, FiExternalLink, FiFilter, FiMap, FiSearch, FiTarget,
 } from 'react-icons/fi';
+import AppLayout from '../../components/layout/AppLayout';
 import api from '../../services/api';
 
 const PRICING_BADGE = {
@@ -81,7 +82,12 @@ export default function RecommendedCoursesPage() {
   }, []);
 
   const goal = data.goal;
-  const courses = data.courses || [];
+  const courses = (data.courses || []).filter((item) => {
+    const url = (item.url || '').toLowerCase();
+    const provider = (item.provider || '').toLowerCase();
+    const title = (item.title || '').toLowerCase();
+    return !url.includes('roadmap.sh') && !provider.includes('roadmap.sh') && !title.startsWith('visit dedicated ');
+  });
 
   const phases = useMemo(
     () => ['ALL', ...Array.from(new Set(courses.map((c) => c.phaseName).filter(Boolean)))],
@@ -112,35 +118,40 @@ export default function RecommendedCoursesPage() {
 
   if (loading) {
     return (
-      <div className="flex h-[50vh] items-center justify-center text-xs font-semibold text-neutral-500">
-        Loading goal-based course recommendations…
-      </div>
+      <AppLayout>
+        <div className="flex h-[50vh] items-center justify-center text-xs font-semibold text-neutral-500">
+          Loading goal-based course recommendations…
+        </div>
+      </AppLayout>
     );
   }
 
   if (!goal?.goalName) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#0038FF]">
-          <FiTarget size={22} />
+      <AppLayout>
+        <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#0038FF]">
+            <FiTarget size={22} />
+          </div>
+          <h1 className="text-xl font-black text-neutral-900">Set Your Career Goal First</h1>
+          <p className="text-xs text-neutral-500 leading-relaxed">
+            Pick a Role-based or Skill-based roadmap in Career Roadmaps and click <strong>Set as Goal</strong>.
+            We will automatically curate free courses, documentation, coding practice, and assessments for your target field.
+          </p>
+          <Link
+            to="/roadmaps"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0038FF] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#0029cc]"
+          >
+            <FiMap size={14} /> Choose Career Goal
+          </Link>
         </div>
-        <h1 className="text-xl font-black text-neutral-900">Set Your Career Goal First</h1>
-        <p className="text-xs text-neutral-500 leading-relaxed">
-          Pick a Role-based or Skill-based roadmap in Career Roadmaps and click <strong>Set as Goal</strong>.
-          We will automatically curate free courses, documentation, coding practice, and assessments for your target field.
-        </p>
-        <Link
-          to="/roadmaps"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#0038FF] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#0029cc]"
-        >
-          <FiMap size={14} /> Choose Career Goal
-        </Link>
-      </div>
+      </AppLayout>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <AppLayout>
+      <div className="space-y-6 max-w-[1400px] mx-auto antialiased">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0038FF]/20 bg-gradient-to-r from-blue-50/80 to-white p-5">
         <div className="space-y-1">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0038FF]">
@@ -290,6 +301,7 @@ export default function RecommendedCoursesPage() {
           })}
         </div>
       )}
-    </div>
+      </div>
+    </AppLayout>
   );
 }

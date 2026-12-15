@@ -24,6 +24,18 @@ function toTextList(value) {
     .filter(Boolean);
 }
 
+function cleanExplanationText(raw) {
+  if (!raw || typeof raw !== 'string') return raw;
+  let text = raw.trim();
+  if (/composite score|semantic similarity|Ranked #\d+/i.test(text)) {
+    return null;
+  }
+  text = text.replace(/^Rule-Based Explanation:\s*/i, '');
+  text = text.replace(/^SHAP Analysis:\s*/i, '');
+  text = text.replace(/\s*Primary feature drivers:.*$/i, '');
+  return text.trim() || null;
+}
+
 function readPipelineResult(rawResponse) {
   if (typeof rawResponse !== 'string' || !rawResponse.trim()) return null;
   try {
@@ -175,7 +187,7 @@ export function normalizeAnalysisResponse(raw) {
       qualityLabel: job.role_quality_label || job.role_quality || null,
       gapPercentage: job.overall_skill_gap_percentage ?? null,
       weights: job.ranking_weights || null,
-      whyRankedHere: job.role_explanation?.why_ranked_here || roleGuide?.role_explanation?.why_ranked_here || null,
+      whyRankedHere: cleanExplanationText(job.role_explanation?.why_ranked_here || roleGuide?.role_explanation?.why_ranked_here || null),
       skillsToLearn: toArray(roleGuide?.skills_to_learn),
     };
   }).sort((a, b) => {
@@ -326,7 +338,7 @@ export function normalizeAnalysisResponse(raw) {
   const rawExplanations = toArray(data.explanations || data.recommendation_explanations || data.explainability || extractedRoleExplanations);
   const explanations = rawExplanations.map((exp) => ({
     factor: exp.target_skill || exp.title || exp.recommendation || exp.factor || 'Match Factor',
-    explanation: exp.why_this_course || exp.why_you_need_it || exp.human_readable_explanation || exp.humanReadableExplanation || exp.explanation || exp.reasoning || '',
+    explanation: cleanExplanationText(exp.why_this_course || exp.why_you_need_it || exp.human_readable_explanation || exp.humanReadableExplanation || exp.explanation || exp.reasoning || '') || '',
     featureContributions: exp.feature_contributions || exp.featureContributions || null,
   }));
 
@@ -419,7 +431,7 @@ export function normalizeAnalysisResponse(raw) {
           finalRoleScore: normalizeScore(selectedJob.final_role_score) || normalizeScore(topMatch?.matchScore),
           status: roleFit.status || '',
           summary: selectedRole.role_explanation?.summary || topMatch?.jobSummary || '',
-          whyRankedHere: selectedRole.role_explanation?.why_ranked_here || null,
+          whyRankedHere: cleanExplanationText(selectedRole.role_explanation?.why_ranked_here || null),
           matchStrengths: selectedRole.role_explanation?.match_strengths || null,
         };
       })(),

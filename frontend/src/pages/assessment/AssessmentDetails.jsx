@@ -20,7 +20,7 @@ import api from '../../services/api';
 
 const rules = [
   { icon: FiClock, text: 'Complete the evaluation within the allocated timeframe. Auto-submission occurs on timeout.' },
-  { icon: FiShield, text: 'Strict session isolation is enforced. Switching browser windows will trigger telemetry warnings.' },
+  { icon: FiShield, text: 'Strict session isolation is enforced. Switching browser windows will trigger focus warnings.' },
   { icon: FiCheckCircle, text: 'Candidate answer states are committed and persisted asynchronously on each step.' },
   { icon: FiAlertCircle, text: 'Exiting the designated evaluation viewport registers an integrity anomaly.' },
   { icon: FiRotateCcw, text: 'Candidates may navigate, review, and modify answer items prior to final submission.' },
@@ -266,8 +266,8 @@ export default function AssessmentDetails() {
                   {[
                     `${assessment.totalQuestions ?? assessment.questions ?? '—'} standardized items to evaluate`,
                     `${assessment.durationMinutes != null ? `${assessment.durationMinutes} minutes` : (assessment.duration || '—')} strict runtime limit`,
-                    `Minimum ${assessment.passingPercentage ?? assessment.passingScore ?? '—'}% composite benchmark`,
-                    'Instant telemetry & diagnostic synthesis',
+                    `Minimum ${assessment.passingPercentage ?? assessment.passingScore ?? '—'}% passing score`,
+                    'Instant score & skill breakdown',
                   ].map((item, idx) => (
                     <div key={idx} className="flex items-start gap-2.5 text-neutral-600 text-xs">
                       <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#0038FF]">

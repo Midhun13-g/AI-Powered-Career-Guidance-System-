@@ -23,6 +23,8 @@ import {
 import api from '../services/api';
 import AppLayout from '../components/layout/AppLayout';
 import ProfileForm from '../components/profile/ProfileForm';
+import CareerDevCard from '../components/profile/CareerDevCard';
+import ResumeRoastWidget from '../components/career/ResumeRoastWidget';
 import { Alert, SkeletonCard, Skeleton, Button } from '../components/ui/index';
 import { useToast } from '../context/ToastContext';
 
@@ -171,13 +173,13 @@ function InlineProgressCard({ completion }) {
           </span>
         </div>
         <span className="text-[10px] font-bold text-neutral-500 uppercase">
-          {isComplete ? 'Calibrated' : 'In Progress'}
+          {isComplete ? 'Complete' : 'In Progress'}
         </span>
       </div>
 
       <div className="flex items-baseline justify-between">
         <span className="text-xs font-bold text-neutral-800 font-sans">
-          Dossier Completion
+          Profile Completion
         </span>
         <span className="text-2xl font-black text-neutral-950 font-mono tracking-tight">
           {pct}%
@@ -194,25 +196,15 @@ function InlineProgressCard({ completion }) {
         />
       </div>
 
-      {/* Status Message */}
-      <div
-        className={`rounded-xl border p-3 flex items-start gap-2.5 text-xs font-sans ${
-          isComplete
-            ? 'bg-blue-50/50 border-blue-100 text-neutral-800'
-            : 'bg-amber-50/50 border-amber-200/80 text-neutral-800'
-        }`}
-      >
-        {isComplete ? (
-          <FiCheckCircle size={14} className="text-[#0038FF] shrink-0 mt-0.5" />
-        ) : (
+      {/* Missing-fields prompt when incomplete */}
+      {!isComplete && (
+        <div className="rounded-xl border p-3 flex items-start gap-2.5 text-xs font-sans bg-amber-50/50 border-amber-200/80 text-neutral-800">
           <FiAlertCircle size={14} className="text-amber-600 shrink-0 mt-0.5" />
-        )}
-        <p className="text-[11px] leading-relaxed">
-          {isComplete
-            ? 'Profile complete. Career guidance and AI recommendation vectors calibrated.'
-            : `Add missing fields (${completion?.missingFields?.slice(0, 2).join(', ') || 'skills, GPA'}) for maximum accuracy.`}
-        </p>
-      </div>
+          <p className="text-[11px] leading-relaxed">
+            {`Add missing fields (${completion?.missingFields?.slice(0, 2).join(', ') || 'skills, GPA'}) to complete your profile.`}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -384,10 +376,16 @@ export default function ProfilePage() {
                 exit={{ opacity: 0 }}
                 className="grid gap-6 lg:grid-cols-12"
               >
-                {/* Left Rail (4 cols): User Card + Completion */}
+                {/* Left Rail (4 cols): User Card + Completion + Shareable Dev Card */}
                 <div className="lg:col-span-4 space-y-6">
                   <InlineProfileCard profile={profile} onEdit={() => setEditing(true)} />
                   <InlineProgressCard completion={completion} />
+                  <CareerDevCard
+                    name={profile?.name}
+                    goalName={profile?.careerGoal}
+                    readiness={Math.round(completion?.profileCompletion ?? 100)}
+                    skills={profile?.skills || []}
+                  />
                 </div>
 
                 {/* Right Rail (8 cols): Structured Sections */}
@@ -528,6 +526,8 @@ export default function ProfilePage() {
                       </p>
                     </div>
                   )}
+
+                  <ResumeRoastWidget goalName={profile?.careerGoal || 'Backend Developer'} />
                 </div>
               </motion.div>
             ) : (

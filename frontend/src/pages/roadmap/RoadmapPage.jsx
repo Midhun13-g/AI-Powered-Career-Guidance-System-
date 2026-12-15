@@ -8,6 +8,7 @@ import {
   FiArrowLeft, FiCheckCircle, FiChevronRight, FiCompass, FiExternalLink, FiLayers, FiMaximize,
   FiSearch, FiTarget, FiTrendingUp, FiZap,
 } from 'react-icons/fi';
+import AppLayout from '../../components/layout/AppLayout';
 import api from '../../services/api';
 import RoadmapDetailPanel from '../../components/roadmap/RoadmapDetailPanel';
 import RoadmapLegend from '../../components/roadmap/RoadmapLegend';
@@ -173,7 +174,7 @@ function PathExplorer({ paths, loading, goal, onSetGoal, settingGoalSlug }) {
             Visual learning paths
           </h1>
           <p className="mt-1 max-w-2xl text-xs text-neutral-500">
-            Structured learning journeys inspired by roadmap.sh: switch between Role-based career paths
+            Structured learning journeys: switch between Role-based career paths
             and Skill-based technology tracks, each grouped into interactive sections.
           </p>
         </div>
@@ -734,16 +735,6 @@ function RoadmapWorkspace({ graph, setGraph, goal, onSetGoal, settingGoalSlug })
           <FiMaximize size={11} /> Fit
         </button>
         {layoutBusy && <span className="text-[10px] font-semibold text-neutral-400">laying out…</span>}
-        {graph.path.roadmapUrl && (
-          <a
-            href={graph.path.roadmapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold text-neutral-400 hover:text-[#0038FF]"
-          >
-            Source roadmap <FiExternalLink size={10} />
-          </a>
-        )}
       </div>
 
       <RoadmapLegend />
@@ -823,11 +814,8 @@ function RoadmapWorkspace({ graph, setGraph, goal, onSetGoal, settingGoalSlug })
       </div>
 
       <p className="text-[10px] leading-relaxed text-neutral-400">
-        All {graph.nodes.length} nodes and {graph.edges.length} connectors come from the official roadmap.sh
-        export: solid lines are main-path links, dotted lines are links whose order is not strict.
-        The spine-and-chips composition and the group boxes are drawn from the export&apos;s own grouping
-        for readability, not learning dependencies. Topic write-ups are not copied — use the source
-        roadmap link for the licensed explanation.
+        Solid lines indicate main-path connections; dotted lines indicate flexible or optional topics.
+        Click any topic to view curated learning resources, update your progress, or validate mastery.
       </p>
     </div>
   );
@@ -902,50 +890,62 @@ export default function RoadmapPage() {
 
   if (!slug) {
     return (
-      <PathExplorer
-        paths={paths}
-        loading={pathsLoading}
-        goal={goal}
-        onSetGoal={handleSetGoal}
-        settingGoalSlug={settingGoalSlug}
-      />
+      <AppLayout>
+        <div className="max-w-[1400px] mx-auto">
+          <PathExplorer
+            paths={paths}
+            loading={pathsLoading}
+            goal={goal}
+            onSetGoal={handleSetGoal}
+            settingGoalSlug={settingGoalSlug}
+          />
+        </div>
+      </AppLayout>
     );
   }
 
   if (graphLoading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center text-xs font-semibold text-neutral-500">
-        Loading the roadmap graph…
-      </div>
+      <AppLayout>
+        <div className="flex h-[60vh] items-center justify-center text-xs font-semibold text-neutral-500">
+          Loading the roadmap graph…
+        </div>
+      </AppLayout>
     );
   }
 
   if (error || !graph) {
     return (
-      <div className="space-y-3">
-        <button
-          type="button"
-          onClick={() => navigate('/roadmaps')}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0038FF]"
-        >
-          <FiArrowLeft size={12} /> Back to roadmaps
-        </button>
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700">
-          {error || 'Roadmap not found.'}
+      <AppLayout>
+        <div className="space-y-3 max-w-[1400px] mx-auto">
+          <button
+            type="button"
+            onClick={() => navigate('/roadmaps')}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0038FF]"
+          >
+            <FiArrowLeft size={12} /> Back to roadmaps
+          </button>
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700">
+            {error || 'Roadmap not found.'}
+          </div>
         </div>
-      </div>
+      </AppLayout>
     );
   }
 
   return (
-    <ReactFlowProvider>
-      <RoadmapWorkspace
-        graph={graph}
-        setGraph={setGraph}
-        goal={goal}
-        onSetGoal={handleSetGoal}
-        settingGoalSlug={settingGoalSlug}
-      />
-    </ReactFlowProvider>
+    <AppLayout>
+      <div className="max-w-[1400px] mx-auto">
+        <ReactFlowProvider>
+          <RoadmapWorkspace
+            graph={graph}
+            setGraph={setGraph}
+            goal={goal}
+            onSetGoal={handleSetGoal}
+            settingGoalSlug={settingGoalSlug}
+          />
+        </ReactFlowProvider>
+      </div>
+    </AppLayout>
   );
 }

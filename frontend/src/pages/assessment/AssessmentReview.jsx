@@ -216,7 +216,7 @@ export default function AssessmentReview() {
       <ConfirmationModal
         open={confirmOpen}
         title="Finalize & Submit Assessment?"
-        message="Your committed answers will be analyzed by the diagnostic engine to generate skill vectors, gap telemetry, and career path recommendations."
+        message="Your submitted answers will be evaluated to generate your skill profile, gap analysis, and career path recommendations."
         confirmLabel="Confirm Submission"
         onCancel={() => setConfirmOpen(false)}
         onConfirm={submit}

@@ -13,6 +13,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import AppLayout from '../components/layout/AppLayout';
+import DailySprintCard from '../components/dashboard/DailySprintCard';
 import { SkeletonCard } from '../components/ui';
 
 function Counter({ to, suffix = '' }) {
@@ -95,7 +96,7 @@ export default function DashboardPage() {
                 <div className="text-2xl font-black text-neutral-950 font-mono tracking-tight">
                   <Counter to={completion.profileCompletion} suffix="%" />
                 </div>
-                <p className="text-[11px] text-neutral-400 font-mono mt-0.5">Curriculum calibrated</p>
+                <p className="text-[11px] text-neutral-400 font-mono mt-0.5">Profile updated</p>
               </div>
             </div>
 
@@ -183,7 +184,7 @@ export default function DashboardPage() {
                 </div>
 
                 <p className="text-neutral-600 text-xs sm:text-sm leading-relaxed mb-6 max-w-2xl">
-                  Curriculum calibrated. Recommended career progression trajectories and skill benchmarks are actively aligned with industry demand.
+                  Your learning path, recommended courses, and practice assessments are aligned with your target career goal.
                 </p>
 
                 {/* Progress bar with integrated milestones */}
@@ -203,6 +204,9 @@ export default function DashboardPage() {
                 </div>
               </div>
             </motion.div>
+
+            {/* Daily 5-Min Career Sprint & Streak */}
+            <DailySprintCard goalName={profile?.careerGoal} />
 
             {/* Quick Actions / Workspace Operations */}
             <motion.div {...fadeUp} transition={{ duration: 0.3, delay: 0.1 }} className="space-y-3">

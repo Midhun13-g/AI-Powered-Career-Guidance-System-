@@ -142,7 +142,7 @@ export default function JobMatches({ jobMatches: initialMatches, selectedRoleId,
       <div className="card p-10 text-center text-slate-500">
         <Loader2 className="mx-auto mb-3 text-blue-600 animate-spin" size={36} />
         <p className="font-bold text-slate-800 text-base">Computing Semantic Job Matches...</p>
-        <p className="text-xs text-slate-400 mt-1">Analyzing your competencies against live industry openings via Local AI vector embeddings.</p>
+        <p className="text-xs text-slate-400 mt-1">Matching your skills and profile against open career roles.</p>
       </div>
     );
   }
@@ -168,7 +168,7 @@ export default function JobMatches({ jobMatches: initialMatches, selectedRoleId,
             <Briefcase className="text-blue-600" size={22} /> Semantic Job Matches
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Real-time ranked job matches computed via Local AI Vector Embeddings.
+            Ranked job matches tailored to your skills and career profile.
           </p>
         </div>
         <span className="rounded-xl bg-blue-50 px-3.5 py-1.5 text-xs font-bold text-blue-700 border border-blue-100">
@@ -426,11 +426,11 @@ export default function JobMatches({ jobMatches: initialMatches, selectedRoleId,
                     </div>
                   )}
 
-                  {/* AI Reasoning / Why Ranked Here */}
-                  {reasoning && (
+                  {/* Match Summary */}
+                  {reasoning && !/composite score|semantic similarity|Ranked #\d+/i.test(reasoning) && (
                     <div className="md:col-span-2 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
                       <h4 className="font-bold text-indigo-950 text-xs uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                        <Sparkles size={14} className="text-indigo-600" /> AI Semantic Analysis & Reasoning
+                        <Sparkles size={14} className="text-indigo-600" /> Match Summary
                       </h4>
                       <p className="text-xs text-indigo-900 leading-relaxed font-sans">{reasoning}</p>
                     </div>

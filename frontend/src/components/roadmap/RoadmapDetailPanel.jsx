@@ -162,18 +162,8 @@ export default function RoadmapDetailPanel({
           <section>
             <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-neutral-400">About this topic</h3>
             <p className="text-[11px] leading-relaxed text-neutral-600">
-              {detail.description || detail.descriptionNote}
+              {detail.description || 'Explore the curated learning resources, prerequisites, and mastery checks below for this topic.'}
             </p>
-            {detail.roadmapUrl && (
-              <a
-                href={detail.roadmapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#0038FF] hover:underline"
-              >
-                Open the original roadmap <FiExternalLink size={10} />
-              </a>
-            )}
           </section>
         )}
 

@@ -308,7 +308,7 @@ export default function RegisterPage() {
           {/* Trust Tag */}
           <div className="flex items-center justify-center gap-1.5 text-xs text-neutral-400">
             <FiShield size={13} className="text-neutral-400" />
-            <span>Encrypted data transmission · Zero telemetry sharing</span>
+            <span>Encrypted data transmission · Private &amp; secure</span>
           </div>
 
         </div>

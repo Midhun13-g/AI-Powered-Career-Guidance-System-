@@ -34,7 +34,7 @@ const DIMENSIONS = [
   { key: 'technicalScore', label: 'Technical Execution', metric: 'Scored technical answers', icon: FiTerminal },
   { key: 'aptitudeScore', label: 'Cognitive Aptitude', metric: 'Scored aptitude answers', icon: FiBarChart2 },
   { key: 'interestScore', label: 'Interest Alignment', metric: 'Scored interest answers', icon: FiMessageSquare },
-  { key: 'overallScore', label: 'Overall Assessment', metric: 'Weighted composite', icon: FiCpu },
+  { key: 'overallScore', label: 'Overall Assessment', metric: 'Overall score', icon: FiCpu },
 ];
 
 const UNMEASURED = [
@@ -97,7 +97,7 @@ export default function AIPerformanceAnalysis() {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
-                Diagnostic Telemetry
+                Performance Insights
               </span>
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 border border-blue-100 text-[#0038FF] text-[9px] font-bold font-mono uppercase">
                 <FiCpu size={9} /> Real assessment data
@@ -244,7 +244,7 @@ export default function AIPerformanceAnalysis() {
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Radar of measured dimensions */}
               <div className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-xs">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">Geometric vector</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">Skill Radar</p>
                 <h3 className="text-base font-black text-neutral-950 mt-0.5">Skill Distribution Radar</h3>
                 <div className="h-64 mt-2">
                   <ResponsiveContainer width="100%" height="100%">
