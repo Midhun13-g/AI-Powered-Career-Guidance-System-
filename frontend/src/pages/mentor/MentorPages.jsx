@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import MentorRequestsPanel from '../../components/mentor/MentorRequestsPanel';
 import {
   Bar,
   BarChart,
@@ -398,6 +399,13 @@ export function MentorDashboard() {
         />
       </div>
 
+      {/* Incoming Student Mentorship Requests */}
+      <MentorRequestsPanel
+        onAccepted={() => {
+          mentorService.getDashboard().then(setData).catch(() => {});
+        }}
+      />
+
       {/* Charts Section */}
       <div className="grid gap-6 xl:grid-cols-5">
         
@@ -578,6 +586,12 @@ export function StudentsPage({ profiles = false }) {
       >
         Audit academic records, skill gap analysis vectors, and curriculum progression.
       </Heading>
+
+      <MentorRequestsPanel
+        onAccepted={() => {
+          mentorService.getStudents().then((x) => setRows(x.content || x || [])).catch(() => {});
+        }}
+      />
 
       <div className="relative max-w-md">
         <FiSearch

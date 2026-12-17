@@ -37,6 +37,7 @@ export default function DashboardPage() {
   const [latestMatch, setLatestMatch] = useState(null);
   const [skillsCount, setSkillsCount] = useState(null);
   const [assessments, setAssessments] = useState([]);
+  const [goalName, setGoalName] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
@@ -46,7 +47,8 @@ export default function DashboardPage() {
       api.get('/api/resumes/history'),
       api.get('/api/student/resume/skills'),
       api.get('/api/assessment/history'),
-    ]).then(([profile, analyses, skills, history]) => {
+      api.get('/api/roadmaps/goal'),
+    ]).then(([profile, analyses, skills, history, goalRes]) => {
       if (profile.status === 'fulfilled') setCompletion(profile.value.data);
       if (analyses.status === 'fulfilled') {
         const list = Array.isArray(analyses.value.data) ? analyses.value.data : [];
@@ -59,6 +61,9 @@ export default function DashboardPage() {
       }
       if (history.status === 'fulfilled' && Array.isArray(history.value.data)) {
         setAssessments(history.value.data);
+      }
+      if (goalRes.status === 'fulfilled' && goalRes.value.data?.goalName) {
+        setGoalName(goalRes.value.data.goalName);
       }
     }).finally(() => setLoadingData(false));
   }, []);
@@ -206,7 +211,7 @@ export default function DashboardPage() {
             </motion.div>
 
             {/* Daily 5-Min Career Sprint & Streak */}
-            <DailySprintCard goalName={profile?.careerGoal} />
+            <DailySprintCard goalName={goalName} />
 
             {/* Quick Actions / Workspace Operations */}
             <motion.div {...fadeUp} transition={{ duration: 0.3, delay: 0.1 }} className="space-y-3">

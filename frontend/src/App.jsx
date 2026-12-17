@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { AssessmentProvider } from './context/AssessmentContext';
 import ProtectedRoute from './routes/ProtectedRoute';
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
@@ -77,8 +78,8 @@ function App() {
         <AssessmentProvider>
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <Routes>
-              {/* Root redirects to authentication; no public landing page */}
-              <Route path="/" element={<Navigate to="/login" replace />} />
+              {/* Public kinetic landing page */}
+              <Route path="/" element={<LandingPage />} />
 
               {/* Auth */}
               <Route path="/login" element={<LoginPage />} />
