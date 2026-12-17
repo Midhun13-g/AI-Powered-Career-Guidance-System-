@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  BookOpen, Code2, Compass, Flame, GitCompare, Map, Search, Target, X, Zap,
+  BookOpen, Code2, Compass, Flame, GitCompare, Map, Mic, Search, Target, X, Zap,
 } from 'lucide-react';
 
 const ACTIONS = [
@@ -11,6 +11,7 @@ const ACTIONS = [
   { id: 'simulate', label: 'Simulate Full Stack transition', hint: 'What-If Simulator', to: '/resume/ai-guidance', icon: GitCompare },
   { id: 'roast', label: 'Roast my resume bullet', hint: 'Candidate Profile', to: '/profile#resume-roast', icon: Flame },
   { id: 'coding', label: 'Goal-based Coding Practice', hint: 'Assessment Engine', to: '/assessments/coding', icon: Code2 },
+  { id: 'mock', label: 'Start Mock Interview & Readiness Check', hint: 'Mock Interview', to: '/mock-interview', icon: Mic },
   { id: 'quiz', label: 'Take Free Live Practice Quiz', hint: 'Assessment Hub', to: '/assessments/categories', icon: Target },
   { id: 'guidance', label: 'Open Career Guidance Hub', hint: 'Resume & Roles', to: '/resume/ai-guidance', icon: Compass },
 ];

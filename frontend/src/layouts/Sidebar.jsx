@@ -22,6 +22,7 @@ import {
   FiActivity,
   FiBookOpen,
   FiTarget,
+  FiMic,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -43,6 +44,7 @@ const NAV_SECTIONS = [
       { to: '/assessments/categories', label: 'Assessment Hub', icon: FiClipboard, exact: true },
       { to: '/assessment', label: 'Take Assessment', icon: FiCheckSquare, activePaths: ['/assessment', '/assessments/take/'] },
       { to: '/assessments/coding', label: 'Coding Practice', icon: FiCode },
+      { to: '/mock-interview', label: 'Mock Interview', icon: FiMic },
       { to: '/assessments/history', label: 'Evaluation History', icon: FiClock },
     ],
   },

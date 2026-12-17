@@ -30,6 +30,7 @@ import CodingAssessment from './pages/assessment/CodingAssessment';
 import AIPerformanceAnalysis from './pages/assessment/AIPerformanceAnalysis';
 import SkillVectorGrowth from './pages/assessment/SkillVectorGrowth';
 import AssessmentHistory from './pages/assessment/AssessmentHistory';
+import MockInterviewPage from './pages/assessment/MockInterviewPage';
 
 // Resume
 import ResumeDashboard from './pages/resume/ResumeDashboard';
@@ -119,6 +120,7 @@ function App() {
               <Route path="/assessments/ai-analysis" element={<ProtectedRoute><AIPerformanceAnalysis /></ProtectedRoute>} />
               <Route path="/assessments/skill-growth" element={<ProtectedRoute><SkillVectorGrowth /></ProtectedRoute>} />
               <Route path="/assessments/history" element={<ProtectedRoute><AssessmentHistory /></ProtectedRoute>} />
+              <Route path="/mock-interview" element={<ProtectedRoute><MockInterviewPage /></ProtectedRoute>} />
 
               {/* Resume */}
               <Route path="/resume" element={<ProtectedRoute><ResumeDashboard /></ProtectedRoute>} />
